@@ -1,4 +1,5 @@
 import { mountPanorama } from "./panorama.js";
+import { mountRosengarten } from "./rosengarten.js";
 import { mountToday } from "./today.js";
 import { NEWSROOM_TEXT, createLogo, fillNewsroomCount, createNewsroom, initials, labelWithIcon, tagOutbound } from "./newsrooms.js";
 import { mountTranslator } from "./translate.js";
@@ -1658,6 +1659,8 @@ function initPanorama() {
   const root = document.getElementById("panorama");
   if (!root) return;
   mountPanorama(root, { language: uiLanguage });
+  // Hidden: type "laurin" or tap the sky three times (see rosengarten.js)
+  mountRosengarten(root, { language: uiLanguage });
   const masthead = document.querySelector(".masthead");
   if (!masthead || !("IntersectionObserver" in window)) return;
   const under = { rootMargin: `-${Math.round(masthead.getBoundingClientRect().height)}px 0px 0px 0px` };

@@ -5839,3 +5839,110 @@ main:has(> .how-signature:last-child) + .site-footer::after {
     border-color: var(--lld);
   }
 }
+
+/* ---------- Easter egg: King Laurin's rose garden (rosengarten.js) ----------
+   For a few seconds the panorama shows the enrosadira: a dusk sky, the far range lit pink and the
+   Rosengarten itself blooming rose, with petals falling and the legend in a card over the sky. */
+.panorama {
+  position: relative;
+  overflow: clip;
+}
+
+/* The sky properties are registered (@property), so overriding them here animates like the real dusk */
+.panorama[data-enrosadira] .panorama__scene {
+  --sky-zenith: #3B2B6B;
+  --sky-high: #B4507E;
+  --sky-horizon: #FFB38A;
+}
+
+/* !important: panorama.js paints the far range with an inline style, minute by minute */
+.panorama[data-enrosadira] .panorama__far {
+  fill: #E0607E !important;
+}
+
+.panorama__ridge {
+  transition: fill 1200ms var(--ease-out);
+}
+
+.panorama[data-enrosadira] .panorama__ridge {
+  fill: #FF9EB5;
+}
+
+.rosengarten:empty {
+  display: none;
+}
+
+.rosengarten {
+  position: absolute;
+  z-index: 5;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  right: clamp(1rem, 4vw, 3.75rem);
+  max-width: min(26rem, calc(100% - 2rem));
+  padding: 0.9rem 1.1rem;
+  border: var(--stroke) solid #111110;
+  border-radius: 14px;
+  background: #FFF6F0;
+  box-shadow: 4px 4px 0 #111110;
+  color: #111110;
+  animation: rosengarten-in 600ms var(--ease-out) both;
+}
+
+.rosengarten strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: #B4285A;
+}
+
+.rosengarten p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@keyframes rosengarten-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+
+/* A petal: a rounded leaf shape that falls, drifts sideways and turns */
+.rosengarten__petal {
+  position: absolute;
+  z-index: 4;
+  top: -24px;
+  left: var(--x);
+  width: var(--size);
+  height: calc(var(--size) * 0.8);
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #FF7AA2, #E0306A);
+  pointer-events: none;
+  animation: rosengarten-fall linear both;
+}
+
+@keyframes rosengarten-fall {
+  to {
+    transform: translate(var(--drift), clamp(240px, 22vw, 340px)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rosengarten { animation: none; }
+  .panorama__ridge { transition: none; }
+}
+
+/* Phone: the sky is short, so the legend sits low over the ridge and leaves the name and the petals visible */
+@media (max-width: 39.99rem) {
+  .rosengarten {
+    top: auto;
+    bottom: 0.6rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    max-width: none;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .rosengarten strong { font-size: 0.95rem; margin-bottom: 0.15rem; }
+  .rosengarten p { font-size: 0.875rem; line-height: 1.35; }
+}

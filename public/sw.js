@@ -15,7 +15,7 @@
    ============================================================ */
 
 /** Bump to drop every cache written by an older worker. */
-const VERSION = "laurin-v1";
+const VERSION = "laurin-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
 /** API answers kept for offline use: enough for the home page, the town section and a few place pages. */
@@ -31,6 +31,7 @@ const SHELL = [
   "/today.js",
   "/places.js",
   "/translate.js",
+  "/rosengarten.js",
   "/fonts/fonts.css",
   "/logo.svg",
   "/manifest.webmanifest",
