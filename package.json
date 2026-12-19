@@ -19,7 +19,8 @@
     "feeds:check": "tsx --env-file-if-exists=.env src/cli/check-feeds.ts",
     "feeds:fetch": "tsx --env-file-if-exists=.env src/cli/fetch-now.ts",
     "images:backfill": "tsx --env-file-if-exists=.env src/cli/backfill-images.ts",
-    "topics:backfill": "tsx --env-file-if-exists=.env src/cli/backfill-topics.ts"
+    "topics:backfill": "tsx --env-file-if-exists=.env src/cli/backfill-topics.ts",
+    "places:backfill": "tsx --env-file-if-exists=.env src/cli/backfill-places.ts"
   },
   "dependencies": {
     "@fastify/compress": "^8.3.1",

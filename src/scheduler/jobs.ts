@@ -5,6 +5,7 @@ import type { Database } from "../db/client.js";
 import { articles, feeds, sources } from "../db/schema.js";
 import { createDefaultIngestors, processFeed, type FeedRunResult, type IngestorRegistry } from "../ingestion/feed-processor.js";
 import { findSourceLogo } from "../ingestion/source-logo.js";
+import { findPlaces } from "../places/match.js";
 import { isFeedDue, type ScheduledFeed } from "./due-feeds.js";
 
 const FEED_CONCURRENCY = 4;
@@ -67,6 +68,25 @@ export async function refreshMissingLogos(db: Database): Promise<{ checked: numb
   return { checked, found };
 }
 
+/** Rows tagged per fetch run: the backlog after a deploy is cleared in a few runs without a long transaction. */
+const PLACE_BACKLOG_BATCH = 500;
+
+/**
+ * Tags stories stored before places existed (places is null). Runs after every fetch, so a deploy needs
+ * no manual step: the backlog shrinks by one batch per run and the query is empty afterwards.
+ */
+export async function tagMissingPlaces(db: Database, batch = PLACE_BACKLOG_BATCH): Promise<number> {
+  const missing = await db
+    .select({ id: articles.id, title: articles.title, summary: articles.summary, url: articles.url })
+    .from(articles)
+    .where(isNull(articles.places))
+    .limit(batch);
+  for (const story of missing) {
+    await db.update(articles).set({ places: findPlaces(story) }).where(eq(articles.id, story.id));
+  }
+  return missing.length;
+}
+
 export const JOB_NAMES = ["fetch", "cleanup"] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -97,6 +117,8 @@ export function createJobRunner(db: Database, logger: JobLogger): JobRunner {
   const fetch = async () => {
     const results = await fetchDueFeeds(db);
     if (results.length > 0) logFetchSummary(logger, results);
+    const tagged = await tagMissingPlaces(db);
+    if (tagged > 0) logger.info({ tagged }, "Places found for stored stories");
   };
 
   const logos = async () => {

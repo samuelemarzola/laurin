@@ -10,6 +10,10 @@ import { logoPath, registerLogoProxy } from "./logo-proxy.js";
 import { registerStatsRoute } from "./stats.js";
 import { registerInsightsRoute } from "./insights.js";
 import { registerTodayRoute } from "./today.js";
+import { registerPlacesRoute } from "./places.js";
+import { registerRssRoute } from "./rss.js";
+import { registerSeoRoutes } from "./seo.js";
+import { isKnownPlace } from "../places/gazetteer.js";
 
 const DEFAULT_PAGE_SIZE = 30;
 const MAX_PAGE_SIZE = 100;
@@ -18,6 +22,8 @@ interface ArticlesQuerystring {
   lang?: string;
   source?: string;
   category?: string;
+  place?: string;
+  q?: string;
   cursor?: string;
   limit?: number;
 }
@@ -33,6 +39,9 @@ export async function registerApiRoutes(app: FastifyInstance, db: Database): Pro
   registerStatsRoute(app, db);
   registerInsightsRoute(app, db);
   registerTodayRoute(app);
+  registerPlacesRoute(app, db);
+  registerRssRoute(app, db);
+  registerSeoRoutes(app, db);
   await registerLogoProxy(app, db);
   await registerImageProxy(app, db);
 
@@ -46,6 +55,8 @@ export async function registerApiRoutes(app: FastifyInstance, db: Database): Pro
             lang: { type: "string", maxLength: 20 },
             source: { type: "string", maxLength: 500 },
             category: { type: "string", maxLength: 50 },
+            place: { type: "string", maxLength: 60 },
+            q: { type: "string", maxLength: 100 },
             cursor: { type: "string", maxLength: 200 },
             limit: { type: "integer", minimum: 1, maximum: MAX_PAGE_SIZE, default: DEFAULT_PAGE_SIZE },
           },
@@ -54,15 +65,18 @@ export async function registerApiRoutes(app: FastifyInstance, db: Database): Pro
       },
     },
     async (request, reply) => {
-      const { lang, source, category, cursor, limit = DEFAULT_PAGE_SIZE } = request.query;
+      const { lang, source, category, place, q, cursor, limit = DEFAULT_PAGE_SIZE } = request.query;
       const decodedCursor = cursor ? decodeCursor(cursor) : undefined;
       if (cursor && !decodedCursor) return reply.code(400).send({ error: "Invalid cursor" });
+      if (place && !isKnownPlace(place)) return reply.code(400).send({ error: "Unknown place" });
 
       reply.header("Cache-Control", "public, max-age=60");
       return listArticles(db, {
         languages: parseLanguages(lang),
         sourceSlugs: parseList(source),
         category,
+        place: place || undefined,
+        query: q?.trim() || undefined,
         cursor: decodedCursor ?? undefined,
         limit,
       });

@@ -1,6 +1,9 @@
 import { mountPanorama } from "./panorama.js";
+import { mountRosengarten } from "./rosengarten.js";
 import { mountToday } from "./today.js";
 import { NEWSROOM_TEXT, createLogo, fillNewsroomCount, createNewsroom, initials, labelWithIcon, tagOutbound } from "./newsrooms.js";
+import { mountTranslator } from "./translate.js";
+import { PLACE_TEXT, fromPlace, loadPlaces, mountPlacePicker, placeFromPath, placeLink, primaryPlace } from "./places.js";
 
 const PAGE_SIZE = 30;
 const STORAGE_KEY = "news-filters";
@@ -24,8 +27,13 @@ const MIN_IMAGE_WIDTH = 200;
 const LONG_TITLE = 70;
 const VERY_LONG_TITLE = 110;
 const VISIBLE_SOURCES = 8;
-/** Almost every outlet is on show from the start: the size of the list is the message. Keep in sync with styles.css. */
-const VISIBLE_NEWSROOMS = 24;
+/**
+ * Newsroom cards shown before "Mostra tutte": two rows of three on a wide screen, three on a phone, where
+ * each card is a full row. The section used to show 24 and took several screens; the number of outlets is
+ * still said in full in its head ("28 redazioni"). Keep in sync with styles.css (.newsroom-grid).
+ */
+const VISIBLE_NEWSROOMS = { wide: 6, narrow: 3 };
+const NARROW_NEWSROOMS = window.matchMedia("(max-width: 39.99rem)");
 /** Local topics get a column each on the home page; "mondo" closes the section as a compact list. */
 const LOCAL_TOPICS = ["cronaca", "politica", "economia", "societa", "cultura", "sport"];
 const TOPICS = [...LOCAL_TOPICS, "mondo"];
@@ -36,6 +44,15 @@ const SECOND_COUNT = 2;
 const translations = {
   it: {
     ...NEWSROOM_TEXT.it,
+    ...PLACE_TEXT.it,
+    searchOpen: "Cerca tra le notizie",
+    searchLabel: "Cerca tra le notizie",
+    searchPlaceholder: "Cerca: Brennero, Sinner, A22…",
+    searchSubmit: "Cerca",
+    searchClose: "Chiudi",
+    searchResults: (query) => `Notizie con «${query}»`,
+    clearSearch: "Togli la ricerca",
+    searchRss: "Segui con RSS",
     skipToFeed: "Vai alle notizie",
     languageFilter: "Lingua delle notizie",
     allLanguages: "Tutte",
@@ -124,6 +141,15 @@ const translations = {
   },
   de: {
     ...NEWSROOM_TEXT.de,
+    ...PLACE_TEXT.de,
+    searchOpen: "In den Nachrichten suchen",
+    searchLabel: "In den Nachrichten suchen",
+    searchPlaceholder: "Suche: Brenner, Sinner, A22…",
+    searchSubmit: "Suchen",
+    searchClose: "Schließen",
+    searchResults: (query) => `Nachrichten mit „${query}“`,
+    clearSearch: "Suche entfernen",
+    searchRss: "Per RSS folgen",
     skipToFeed: "Zu den Nachrichten",
     languageFilter: "Sprache der Nachrichten",
     allLanguages: "Alle",
@@ -246,6 +272,16 @@ const elements = {
   streamTopic: document.getElementById("stream-topic"),
   streamTopicLabel: document.getElementById("stream-topic-label"),
   streamTopicClear: document.getElementById("stream-topic-clear"),
+  streamTitle: document.getElementById("stream-title"),
+  streamSearch: document.getElementById("stream-search"),
+  streamSearchLabel: document.getElementById("stream-search-label"),
+  streamSearchClear: document.getElementById("stream-search-clear"),
+  streamSearchRss: document.getElementById("stream-search-rss"),
+  search: document.getElementById("search"),
+  searchInput: document.getElementById("search-input"),
+  searchToggle: document.getElementById("search-toggle"),
+  searchClose: document.getElementById("search-close"),
+  place: document.getElementById("place"),
   latestList: document.getElementById("latest-list"),
   groups: document.getElementById("feed-groups"),
   skeleton: document.getElementById("feed-skeleton"),
@@ -266,6 +302,10 @@ const shownIds = new Set();
 const state = {
   language: "",
   topic: "",
+  /** Free-text search (?q=): turns the page into a list of results */
+  query: "",
+  /** The municipality or district of a /luogo/<slug> page: every block on the page is about it */
+  place: placeFromPath(),
   selectedSources: new Set(),
   sourceCount: 0,
   nextCursor: null,
@@ -284,6 +324,9 @@ function applyTranslations() {
   }
   for (const element of document.querySelectorAll("[data-i18n-aria]")) {
     element.setAttribute("aria-label", text[element.dataset.i18nAria]);
+  }
+  for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
+    element.placeholder = text[element.dataset.i18nPlaceholder];
   }
 }
 
@@ -321,6 +364,7 @@ function readFiltersFromUrl() {
   const params = new URLSearchParams(location.search);
   const topic = params.get("tema") ?? "";
   state.topic = TOPICS.includes(topic) ? topic : "";
+  state.query = (params.get("q") ?? "").trim().slice(0, 100);
   if (!params.has("lang") && !params.has("fonti")) return false;
   const language = params.get("lang") ?? "";
   state.language = LANGUAGES.has(language) ? language : "";
@@ -333,6 +377,7 @@ function filtersUrl() {
   if (state.language) params.set("lang", state.language);
   if (state.selectedSources.size > 0) params.set("fonti", [...state.selectedSources].join(","));
   if (state.topic) params.set("tema", state.topic);
+  if (state.query) params.set("q", state.query);
   const query = params.toString().replaceAll("%2C", ",");
   return query ? `${location.pathname}?${query}` : location.pathname;
 }
@@ -372,12 +417,28 @@ function announce(message) {
 /* ---------- Sources ---------- */
 
 
+/** Full outlet logos (/logos/wordmarks/<slug>.*) by source slug, for the image placeholders. */
+const wordmarks = new Map();
+let sourcesRequest;
+
+/**
+ * /api/sources, requested once: the source chips, the newsroom cards and the image placeholders all
+ * need it. The wordmark map is filled before anyone awaiting the request carries on.
+ */
+function requestSources() {
+  sourcesRequest ??= fetchJson("/api/sources").then((sources) => {
+    for (const source of sources) if (source.wordmarkUrl) wordmarks.set(source.slug, source.wordmarkUrl);
+    return sources;
+  });
+  return sourcesRequest;
+}
+
 async function loadSources() {
-  const sources = await fetchJson("/api/sources");
+  const sources = await requestSources();
   const withFeeds = sources.filter((source) => source.activeFeeds > 0);
   state.sourceCount = withFeeds.length;
   // Once the real number is known, the intro says it: "28 redazioni" weighs more than "tutte le redazioni"
-  if (withFeeds.length > 0) elements.introText.textContent = text.introCounted(withFeeds.length);
+  if (withFeeds.length > 0 && !state.place) elements.introText.textContent = text.introCounted(withFeeds.length);
 
   elements.sourcesList.replaceChildren(
     ...withFeeds.map((source) => {
@@ -457,11 +518,13 @@ function selectLanguage(language) {
 
 /* ---------- Feed loading ---------- */
 
-function buildArticlesUrl(cursor = state.nextCursor, { topic = state.topic, limit = PAGE_SIZE } = {}) {
+function buildArticlesUrl(cursor = state.nextCursor, { topic = state.topic, limit = PAGE_SIZE, place = state.place, query = state.query } = {}) {
   const params = new URLSearchParams({ limit: String(limit) });
   if (state.language) params.set("lang", state.language);
   if (state.selectedSources.size > 0) params.set("source", [...state.selectedSources].join(","));
   if (topic) params.set("category", topic);
+  if (place) params.set("place", place);
+  if (query) params.set("q", query);
   if (cursor) params.set("cursor", cursor);
   return `/api/articles?${params}`;
 }
@@ -491,20 +554,27 @@ async function loadPage() {
   if (isFirstPage) setLoadingSkeleton(true);
 
   try {
-    const page = await fetchJson(buildArticlesUrl());
+    // Place names and outlet logos arrive in parallel: cards need both (town tag, image placeholder)
+    const [page] = await Promise.all([fetchJson(buildArticlesUrl()), placesReady, requestSources().catch(() => null)]);
     if (requestId !== state.requestId) return;
 
     let items = groupStories(page.items);
     if (isFirstPage) {
       state.newestPublishedAt = items[0]?.publishedAt ?? null;
       renderTopicFilter();
-      elements.intro.hidden = Boolean(state.topic);
-      if (state.topic) {
-        // A single topic is a reading list: no front page, no topic columns, just the stream
+      renderPlaceHeadings();
+      const isReadingList = Boolean(state.topic || state.query);
+      elements.intro.hidden = isReadingList;
+      // CSS hides the home-page sections (weather, your town, the newsrooms) so the list comes right after the sources
+      document.documentElement.toggleAttribute("data-reading-list", isReadingList);
+      if (isReadingList) {
+        // A single topic or a search is a reading list: no front page, no topic columns, just the stream
         elements.front.hidden = true;
         elements.topics.hidden = true;
+        elements.place.hidden = true;
       } else {
         items = renderFront(items);
+        mountPlaceSection();
         // Topics come first so the stream below can leave out what they already show
         await loadTopics(requestId);
         if (requestId !== state.requestId) return;
@@ -773,10 +843,7 @@ function createSecond(article) {
   item.className = `second card--${article.language}`;
   const media = document.createElement("div");
   media.className = "second__media";
-  media.append(createImage(article, "medium", () => {
-    media.remove();
-    item.classList.add("second--text");
-  }));
+  fillMedia(media, article, "medium");
   const title = document.createElement("h3");
   title.className = "second__title";
   title.lang = article.language;
@@ -1037,14 +1104,10 @@ function createCard(article, publishedAt, variant) {
     summary.lang = article.language;
   }
 
-  const textVariant = variant === "list" ? null : "card--text";
-  if (article.imageUrl) {
-    media.append(createImage(article, IMAGE_SLOT[variant], () => {
-      media.replaceChildren();
-      if (textVariant) card.classList.add(textVariant);
-    }));
-  } else if (textVariant) {
-    card.classList.add(textVariant);
+  if (variant === "list") {
+    // Headline lists carry no pictures at all; a placeholder would only add noise
+  } else {
+    fillMedia(media, article, IMAGE_SLOT[variant]);
   }
   if (variant !== "list" && article.source.logoUrl) {
     const brand = createLogo(article.source.logoUrl);
@@ -1085,6 +1148,47 @@ function createImage(article, slot, onError) {
 }
 
 
+/**
+ * The story's photo, or a placeholder in its place when there is none or it fails to load. Every card keeps
+ * its picture box, so a row of cards stays even (the same rule as the landing's equal boxes).
+ */
+function fillMedia(media, article, slot) {
+  const showPlaceholder = () => media.replaceChildren(createPlaceholder(article));
+  if (article.imageUrl) media.append(createImage(article, slot, showPlaceholder));
+  else showPlaceholder();
+}
+
+/**
+ * No photo: Laurin's sky (the live one the panorama paints, via the --sky-* properties), a paper ridge,
+ * and the outlet's full logo on a paper plate. The logo says whose story it is at a glance, the way a
+ * photo would have; outlets without a logo file get their name in the display face instead.
+ */
+function createPlaceholder(article) {
+  const placeholder = document.createElement("div");
+  placeholder.className = "media-placeholder";
+  placeholder.setAttribute("aria-hidden", "true");
+  const plate = document.createElement("span");
+  plate.className = "media-placeholder__plate";
+  const showName = () => {
+    plate.classList.add("media-placeholder__plate--name");
+    plate.replaceChildren(article.source.name);
+  };
+  const wordmark = wordmarks.get(article.source.slug);
+  if (wordmark) {
+    const image = document.createElement("img");
+    image.src = wordmark;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.addEventListener("error", showName, { once: true });
+    plate.append(image);
+  } else {
+    showName();
+  }
+  placeholder.append(plate);
+  return placeholder;
+}
+
 function createMeta(article, publishedAt, { logo = true } = {}) {
   const meta = document.createElement("p");
   meta.className = "meta";
@@ -1105,11 +1209,54 @@ function fillMeta(meta, article, publishedAt, { logo = true } = {}) {
   const source = meta.querySelector(".meta__source");
   source.textContent = article.source.name;
   if (logo && article.source.logoUrl) source.prepend(createLogo(article.source.logoUrl));
+  appendPlace(meta, article);
   // No publisher date: showing "5 min fa" would be invented, so the time is left out
   if (article.publishedAtEstimated) return time.remove();
   time.dateTime = article.publishedAt;
   time.title = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short" }).format(publishedAt);
   time.textContent = formatTime(publishedAt);
+}
+
+/** The town a story is about, after source and language; left out on that town's own page, where it goes without saying. */
+function appendPlace(meta, article) {
+  if (primaryPlace(article.places) === state.place) return;
+  const link = placeLink(article, text, uiLanguage);
+  if (link) meta.append(link);
+}
+
+/* ---------- Places ---------- */
+
+/** Place names arrive in parallel with the first page; a failure only means cards without a town. */
+const placesReady = loadPlaces().catch(() => null);
+let placeSectionMounted = false;
+
+/** "Il tuo paese" on the home page: once, after the front page, so it can leave out what the front shows. */
+function mountPlaceSection() {
+  if (placeSectionMounted || state.place) return;
+  placeSectionMounted = true;
+  mountPlacePicker(elements.place, {
+    text,
+    uiLanguage,
+    renderStory: createSecond,
+    articlesUrl: (place) => buildArticlesUrl(null, { topic: "", query: "", place, limit: 24 }),
+    isShown: (article) => shownIds.has(article.id),
+  });
+}
+
+/** On a place page the intro and the stream's title name the place, with a way back to all of Alto Adige. */
+function renderPlaceHeadings() {
+  if (!state.place) return;
+  const from = fromPlace(state.place, uiLanguage);
+  if (!from) return;
+  const back = document.createElement("a");
+  back.className = "link intro__back";
+  back.href = "/";
+  back.textContent = text.placeBack;
+  // Only the sentence changes: the translate toggle next to it stays
+  elements.introText.textContent = text.placeIntro(from);
+  elements.introText.append(" ", back);
+  elements.streamTitle.textContent = text.placeStream(from);
+  document.documentElement.dataset.place = state.place;
 }
 
 /* ---------- Topics ---------- */
@@ -1143,7 +1290,8 @@ async function loadTopics(requestId) {
   TOPICS.forEach((topic, index) => {
     const result = results[index];
     if (result.status !== "fulfilled") return;
-    const fresh = result.value.items.filter((article) => !article.publishedAtEstimated && !isRepeat(article));
+    // Several outlets often cover the same story: one telling per column, or "HC Bozen" fills two of five rows
+    const fresh = distinctStories(result.value.items.filter((article) => !article.publishedAtEstimated && !isRepeat(article)));
     // "Attorno a te": stories naming a South Tyrolean place come first, newest first within each group
     const pool = topic === "mondo" ? fresh : [...fresh.filter((article) => article.local), ...fresh.filter((article) => !article.local)];
     const count = topic === "mondo" ? WORLD_STORIES : TOPIC_STORIES;
@@ -1167,6 +1315,24 @@ async function loadTopics(requestId) {
   elements.worldList.replaceChildren(...(world?.picks ?? []).map((article) => createTopicRow(article)));
   elements.world.hidden = !world;
   elements.topics.hidden = local.length === 0 && !world;
+}
+
+/**
+ * Keeps the first telling of each story (the list is newest first): a later headline that shares most of its
+ * words with one already kept is the same story from another outlet, or the same outlet's second feed.
+ */
+function distinctStories(items) {
+  const kept = [];
+  const keptWords = [];
+  for (const article of items) {
+    const words = headlineWords(article.title);
+    const isSame = words.size >= MIN_STORY_WORDS && keptWords.some((other) => overlap(words, other) >= SAME_STORY_THRESHOLD);
+    const isTwin = kept.some((other) => other.title.trim().toLowerCase() === article.title.trim().toLowerCase());
+    if (isSame || isTwin) continue;
+    kept.push(article);
+    keptWords.push(words);
+  }
+  return kept;
 }
 
 /**
@@ -1229,12 +1395,10 @@ function createTopicLead(article) {
   const publishedAt = new Date(article.publishedAt);
   const item = document.createElement("li");
   item.className = `topic__lead card--${article.language}`;
-  if (article.imageUrl) {
-    const media = document.createElement("div");
-    media.className = "topic__media";
-    media.append(createImage(article, "medium", () => media.remove()));
-    item.append(media);
-  }
+  const media = document.createElement("div");
+  media.className = "topic__media";
+  fillMedia(media, article, "medium");
+  item.append(media);
   const title = document.createElement("h4");
   title.className = "topic__headline";
   title.lang = article.language;
@@ -1279,6 +1443,55 @@ async function clearTopic() {
 function renderTopicFilter() {
   elements.streamTopic.hidden = !state.topic;
   if (state.topic) elements.streamTopicLabel.textContent = text.topicFilter(topicName(state.topic));
+  elements.streamSearch.hidden = !state.query;
+  if (state.query) {
+    elements.streamSearchLabel.textContent = text.searchResults(state.query);
+    // The same search as a feed: a free alert for a name, a road, a company
+    const feed = new URLSearchParams({ q: state.query });
+    if (state.place) feed.set("luogo", state.place);
+    elements.streamSearchRss.href = `/rss.xml?${feed}`;
+  }
+}
+
+/* ---------- Installable app ---------- */
+
+/**
+ * sw.js makes Laurin installable and keeps the last news readable offline. Registered after the page has
+ * loaded, so it never competes with the first stories for the network.
+ */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register, { once: true });
+}
+
+/* ---------- Search ---------- */
+
+function openSearch() {
+  elements.search.hidden = false;
+  elements.searchToggle.setAttribute("aria-expanded", "true");
+  elements.searchInput.value = state.query;
+  elements.searchInput.focus();
+}
+
+function closeSearch() {
+  elements.search.hidden = true;
+  elements.searchToggle.setAttribute("aria-expanded", "false");
+  elements.searchToggle.focus();
+}
+
+async function runSearch(query) {
+  state.query = query.trim().slice(0, 100);
+  state.topic = "";
+  saveFilters();
+  await reloadFeed();
+  focusStream(state.query ? elements.streamSearchLabel : undefined);
+}
+
+async function clearSearch() {
+  elements.searchInput.value = "";
+  await runSearch("");
 }
 
 /* ---------- Newsrooms ---------- */
@@ -1295,7 +1508,8 @@ function renderNewsrooms(sources) {
 
 
 function updateNewsroomsMore() {
-  const hidden = Math.max(0, elements.newsroomGrid.childElementCount - VISIBLE_NEWSROOMS);
+  const visible = NARROW_NEWSROOMS.matches ? VISIBLE_NEWSROOMS.narrow : VISIBLE_NEWSROOMS.wide;
+  const hidden = Math.max(0, elements.newsroomGrid.childElementCount - visible);
   const collapsed = elements.newsroomGrid.dataset.collapsed === "true";
   elements.newsroomsMore.hidden = hidden === 0;
   elements.newsroomsMore.setAttribute("aria-expanded", String(!collapsed));
@@ -1445,6 +1659,8 @@ function initPanorama() {
   const root = document.getElementById("panorama");
   if (!root) return;
   mountPanorama(root, { language: uiLanguage });
+  // Hidden: type "laurin" or tap the sky three times (see rosengarten.js)
+  mountRosengarten(root, { language: uiLanguage });
   const masthead = document.querySelector(".masthead");
   if (!masthead || !("IntersectionObserver" in window)) return;
   const under = { rootMargin: `-${Math.round(masthead.getBoundingClientRect().height)}px 0px 0px 0px` };
@@ -1491,7 +1707,26 @@ function init() {
   elements.sourcesReset.addEventListener("click", resetSources);
   elements.sourcesMore.addEventListener("click", toggleSourcesMore);
   elements.newsroomsMore.addEventListener("click", toggleNewsroomsMore);
+  // Phone ⇄ desktop (a rotated tablet) changes how many cards are folded: the "+N" follows
+  NARROW_NEWSROOMS.addEventListener("change", updateNewsroomsMore);
   elements.streamTopicClear.addEventListener("click", clearTopic);
+  elements.streamSearchClear.addEventListener("click", clearSearch);
+  elements.searchToggle.addEventListener("click", () => (elements.search.hidden ? openSearch() : closeSearch()));
+  elements.searchClose.addEventListener("click", closeSearch);
+  elements.search.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runSearch(elements.searchInput.value);
+  });
+  elements.search.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSearch();
+  });
+  // The installed app's "Cerca" shortcut (manifest.webmanifest) opens the page with the search ready
+  if (new URLSearchParams(location.search).has("cerca") && !state.query) openSearch();
+  if (state.query) {
+    elements.search.hidden = false;
+    elements.searchToggle.setAttribute("aria-expanded", "true");
+    elements.searchInput.value = state.query;
+  }
   labelWithIcon(elements.worldMore, text.moreOnTopic, "arrow-right");
   elements.worldMore.setAttribute("aria-label", `${text.moreOnTopic}: ${topicName("mondo")}`);
   elements.worldMore.addEventListener("click", () => selectTopic("mondo"));
@@ -1521,6 +1756,14 @@ function init() {
   loadSources().catch(() => (elements.sourcesCount.textContent = ""));
   initPanorama();
   mountToday(document.getElementById("today"), { language: uiLanguage });
+  registerServiceWorker();
+  mountTranslator({
+    button: document.getElementById("translate-toggle"),
+    status: document.getElementById("translate-status"),
+    // The whole page: the headline ribbon sits above <main>
+    root: document.body,
+    uiLanguage,
+  });
   loadAnalytics();
   loadPage();
 }

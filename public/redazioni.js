@@ -6,9 +6,6 @@
 
 import { NEWSROOM_TEXT, createNewsroom, fillNewsroomCount } from "./newsrooms.js";
 
-/** Same key the home page reads its filters from (see STORAGE_KEY in app.js). */
-const STORAGE_KEY = "news-filters";
-
 /** Page copy. Italian is also written in the HTML, so only German has to replace it at load time. */
 const translations = {
   it: {
@@ -63,7 +60,11 @@ function applyTranslations() {
  * is sent to the home page with that single outlet already selected.
  */
 function showOnlySource(slug) {
-  // TODO(human)
+  // ?fonti= is the home page's own shareable filter (readFiltersFromUrl in app.js): the whole front page,
+  // not just the stream, comes up with this one outlet. The home saves filters it reads from the address,
+  // so the choice stays like a click on that outlet's chip would, and "Mostra tutte" there undoes it.
+  // No #anchor: the front already shows its stories above the fold.
+  location.assign(`/?${new URLSearchParams({ fonti: slug })}`);
 }
 
 /** Same order as on the home page: the busiest newsrooms first, then alphabetical. */

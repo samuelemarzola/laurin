@@ -1,14 +1,20 @@
-import { and, desc, eq, inArray, lt, or, type SQL } from "drizzle-orm";
+import { and, arrayOverlaps, desc, eq, ilike, inArray, lt, or, type SQL } from "drizzle-orm";
 import type { Database } from "../db/client.js";
 import { articles, languageEnum, sources, type Language } from "../db/schema.js";
 import { logoPath } from "./logo-proxy.js";
+import { applyPublisherPolicy } from "../sources/publisher-policies.js";
 import { upgradeImageUrl } from "../ingestion/image-url.js";
 import { mentionsSouthTyrol } from "../ingestion/topic.js";
+import { placeTagsFor } from "../places/gazetteer.js";
 
 export interface ArticleFilters {
   languages: Language[];
   sourceSlugs: string[];
   category?: string;
+  /** A municipality or district slug (src/places/gazetteer.ts); a district includes its municipalities */
+  place?: string;
+  /** Free text: every word must appear in the headline or the summary */
+  query?: string;
   cursor?: ArticleCursor;
   limit: number;
 }
@@ -28,6 +34,8 @@ export interface ArticleListItem {
   category: string | null;
   /** Names a South Tyrolean place, institution or figure: the page ranks these first in local topics */
   local: boolean;
+  /** Municipality and district slugs the story is about; empty when none was found */
+  places: string[];
   contentType: string;
   publishedAt: Date;
   publishedAtEstimated: boolean;
@@ -42,6 +50,8 @@ export async function listArticles(
   if (filters.languages.length > 0) conditions.push(inArray(articles.language, filters.languages));
   if (filters.sourceSlugs.length > 0) conditions.push(inArray(sources.slug, filters.sourceSlugs));
   if (filters.category) conditions.push(eq(articles.category, filters.category));
+  if (filters.place) conditions.push(arrayOverlaps(articles.places, placeTagsFor(filters.place)));
+  if (filters.query) conditions.push(...searchConditions(filters.query));
   if (filters.cursor) conditions.push(isBeforeCursor(filters.cursor));
 
   const rows = await db
@@ -53,6 +63,7 @@ export async function listArticles(
       imageUrl: articles.imageUrl,
       language: articles.language,
       category: articles.category,
+      places: articles.places,
       contentType: articles.contentType,
       publishedAt: articles.publishedAt,
       publishedAtEstimated: articles.publishedAtEstimated,
@@ -73,14 +84,50 @@ export async function listArticles(
 
   return {
     items: page.map(({ sourceSlug, sourceName, sourceType, sourceLogoUrl, ...article }) => ({
-      ...article,
-      // Rows stored before the rewrites existed still get the full-size photo (or none, if it was an icon)
-      imageUrl: upgradeImageUrl(article.imageUrl),
+      // What the outlet allows to be shown (PUBLISHER_POLICIES): may drop the excerpt or the photo
+      ...applyPublisherPolicy(sourceSlug, {
+        ...article,
+        // Rows stored before the rewrites existed still get the full-size photo (or none, if it was an icon)
+        imageUrl: upgradeImageUrl(article.imageUrl),
+      }),
+      places: article.places ?? [],
       local: mentionsSouthTyrol(`${article.title} ${article.summary ?? ""}`),
       source: { slug: sourceSlug, name: sourceName, type: sourceType, logoUrl: logoPath(sourceSlug, sourceLogoUrl) },
     })),
     nextCursor: hasMore && last ? encodeCursor({ publishedAt: last.publishedAt, id: last.id }) : null,
   };
+}
+
+/** Words of a search, at most this many: a longer query is a sentence, and each word costs a scan. */
+const MAX_SEARCH_WORDS = 6;
+
+/**
+ * The words of a search, each with the spellings it may appear in: South Tyrolean German is written
+ * both "Südtirol" and "Suedtirol", so either form finds both.
+ */
+export function searchTerms(query: string): string[][] {
+  const words = query
+    .split(/[\s,;:!?"«»()]+/)
+    .map((word) => word.trim().replace(/^['’.-]+|['’.-]+$/g, ""))
+    .filter((word) => word.length >= 2)
+    .slice(0, MAX_SEARCH_WORDS);
+  return words.map((word) => {
+    const lower = word.toLowerCase();
+    const spelledOut = lower.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+    const withUmlauts = lower.replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/ue/g, "ü");
+    return [...new Set([lower, spelledOut, withUmlauts])];
+  });
+}
+
+function likePattern(word: string): string {
+  return `%${word.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+}
+
+/** One condition per word: the word, in any of its spellings, in the headline or the summary. */
+function searchConditions(query: string): SQL[] {
+  return searchTerms(query).map((spellings) =>
+    or(...spellings.flatMap((spelling) => [ilike(articles.title, likePattern(spelling)), ilike(articles.summary, likePattern(spelling))]))!,
+  );
 }
 
 function isBeforeCursor(cursor: ArticleCursor): SQL {
