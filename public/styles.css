@@ -2518,9 +2518,15 @@ img {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 }
 
-/* n + 25: keep in sync with VISIBLE_NEWSROOMS in app.js */
-.newsroom-grid[data-collapsed="true"] > li:nth-child(n + 25) {
+/* Folded: 6 cards on a wide screen, 3 on a phone (keep in sync with VISIBLE_NEWSROOMS in app.js) */
+.newsroom-grid[data-collapsed="true"] > li:nth-child(n + 7) {
   display: none;
+}
+
+@media (max-width: 39.99rem) {
+  .newsroom-grid[data-collapsed="true"] > li:nth-child(n + 4) {
+    display: none;
+  }
 }
 
 .newsroom {
@@ -5184,4 +5190,652 @@ main:has(> .how-signature:last-child) + .site-footer::after {
 
 .front {
   padding-top: clamp(1rem, 2vw, 1.5rem);
+}
+
+/* ============================================================
+   Il tuo paese / Dein Ort (places.js)
+   Same vocabulary as the rest of the page: ink borders, card radius, display type for names,
+   mono for counts, the Ladin yellow on hover, lime only where something happened today.
+   ============================================================ */
+
+.place {
+  scroll-margin-top: 96px;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  border-top: var(--stroke) solid var(--ink);
+}
+
+.place[hidden] {
+  display: none;
+}
+
+/* The eight zones: as many columns as fit at 15rem, so they stay two rows on a laptop and one column on a phone */
+.place__zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place-zone {
+  display: grid;
+  align-content: space-between;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 6.25rem;
+  padding: 0.9rem 1rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background-color var(--dur-hover) ease;
+}
+
+.place-zone__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.place-zone__other {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.place-zone__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lime's one job, "live / new": a dot where stories arrived today */
+.place-zone__count[data-empty="false"]::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 1.5px #111110;
+}
+
+.place-zone__count[data-empty="true"] {
+  color: var(--ink-soft);
+}
+
+.place-zone:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place-zone:hover {
+    background: var(--lld);
+    color: #111110;
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .place-zone:hover .place-zone__other,
+  .place-zone:hover .place-zone__count {
+    color: #111110;
+  }
+}
+
+/* Typing a municipality: a pill field like the search, with the 116 names as suggestions */
+.place__search {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 38rem;
+  margin-top: 1.75rem;
+}
+
+.place__search-label {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.place__search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.place__input,
+.search__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0 1.1rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.place__input::placeholder,
+.search__input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.place__input[aria-invalid="true"] {
+  border-color: var(--it);
+}
+
+.place__error {
+  min-height: 1.25rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* The chosen place: names and counts on the left, the ways onward on the right */
+.place__current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.place__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.place__other-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.place__counts {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.place__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.place__rss {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Stories: the landing's own card, three across like "Ultim'ora" */
+.place__stories {
+  display: grid;
+  gap: var(--front-gap, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .place__stories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.place__empty {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.place__nearby {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.75rem 0 0;
+}
+
+.place__nearby-label {
+  margin-right: 0.25rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+/* The town under a headline: a small outlined pill that sits above the card's full-size link */
+.place-tag {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.5rem;
+  padding: 0 0.55rem 0 0.4rem;
+  border: 1.5px solid var(--line-control);
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
+}
+
+.place-tag .icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.place-tag:hover {
+  border-color: var(--ink);
+  background: var(--paper-raised);
+}
+
+.place__nearby .place-tag {
+  min-height: 2.25rem;
+  padding: 0 0.4rem 0 0.8rem;
+  border: var(--stroke) solid var(--ink);
+  background: var(--paper-raised);
+  font-size: 0.8125rem;
+}
+
+.place-tag__count {
+  min-width: 1.5rem;
+  margin-left: 0.2rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+/* A place page's intro: what the page is about, and the way back to the whole province */
+.intro__back {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- Search (masthead) ---------- */
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.search[hidden] {
+  display: none;
+}
+
+.search-toggle[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Eight zones: two columns on a phone (one column would take two screens before the search field),
+   two even rows of four on a wide screen */
+.place__zones {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (max-width: 35.99rem) {
+  .place-zone {
+    min-height: 5.5rem;
+    padding: 0.7rem 0.75rem;
+  }
+
+  .place-zone__name {
+    font-size: 1.0625rem;
+    hyphens: auto;
+  }
+
+  .place-zone__count {
+    margin-top: 0.45rem;
+    font-size: 0.6875rem;
+  }
+}
+
+@media (min-width: 36rem) {
+  .place__zones {
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .place__zones {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A topic or a search is a reading list: the home page's own sections step aside so results come first */
+:root[data-reading-list] :is(#today, #newsrooms, #place) {
+  display: none;
+}
+
+/* ---------- Translate toggle (translate.js) ----------
+   The intro sentence on the left, the toggle on the right; on a narrow screen the toggle drops under it. */
+.intro:has(> .intro__translate:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.intro__translate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0 0.9rem 0 0.75rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.intro__translate[hidden] {
+  display: none;
+}
+
+.intro__translate:active {
+  transform: scale(0.97);
+}
+
+.intro__translate[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.intro__translate[aria-busy="true"] {
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intro__translate[aria-pressed="false"]:hover {
+    background: var(--lld);
+    color: #111110;
+  }
+}
+
+/* A translated headline says so quietly: a dotted underline, the original under the pointer */
+.is-translated {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* ============================================================
+   Per le redazioni (per-le-testate.html)
+   Built from the "Come funziona" parts (hero, sections, care list); two additions:
+   the deal in three lines under the title, and the facts a webmaster looks for.
+   ============================================================ */
+
+/* The whole arrangement at a glance: three pills, verb in bold */
+.press__deal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.press__deal li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  font-size: 0.9375rem;
+}
+
+.press__deal strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* Each verb gets the dot of one of the site's three colours. The colours stay out of the text itself:
+   orange and blue on paper fall short of 4.5:1 for words this size */
+.press__deal strong::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #111110;
+}
+
+.press__deal li:nth-child(1) strong::before {
+  background: var(--it);
+}
+
+.press__deal li:nth-child(2) strong::before {
+  background: var(--de);
+}
+
+.press__deal li:nth-child(3) strong::before {
+  background: var(--lld);
+}
+
+/* Name, pace, feed: a definition list in three columns on a wide screen */
+.press__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+  margin: 0;
+}
+
+.press__fact {
+  padding-top: 1rem;
+  border-top: var(--stroke) solid var(--line-strong);
+}
+
+.press__fact dt {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.press__fact dd {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.press__fact code {
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.press__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+}
+
+/* Four points per section: two by two on a tablet, one row of four on a wide screen, never three plus one */
+@media (min-width: 40rem) {
+  .press .care {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 62rem) {
+  .press .care {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Every zone in a row as tall as the tallest: the button fills its grid cell */
+.place__zones > li {
+  display: grid;
+}
+
+/* ---------- Image placeholder (createPlaceholder in app.js) ----------
+   A story without a photo keeps its picture box: Laurin's live sky, a paper ridge along the bottom
+   (the same --ridge-edge as the section crests) and the outlet's logo on a paper plate in the middle. */
+.media-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky-zenith, #5B9BE6) 0%, var(--sky-horizon, #B7D3F2) 100%);
+}
+
+.media-placeholder::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: var(--paper);
+  -webkit-mask: var(--ridge-edge) bottom / 100% 100% no-repeat;
+  mask: var(--ridge-edge) bottom / 100% 100% no-repeat;
+}
+
+/* The loading ridge behind photos is not needed under a placeholder */
+:is(.second__media, .topic__media, .card__media):has(> .media-placeholder)::before {
+  display: none;
+}
+
+.media-placeholder__plate {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(62%, 15rem);
+  height: 3.6rem;
+  padding: 0.6rem 1rem;
+  border: var(--stroke) solid #111110;
+  border-radius: 12px;
+  /* Always light: the outlets' logos are drawn for white paper, in both themes */
+  background: #FFFFFF;
+  box-shadow: 3px 3px 0 #111110;
+  translate: 0 -12%;
+}
+
+/* More specific than ".second__media img" and its siblings, which size photos to fill the box:
+   the logo keeps its own proportions and stays inside the plate's padding */
+:is(.second__media, .topic__media, .card__media, .lead__media) .media-placeholder__plate img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 2.4rem;
+  object-fit: contain;
+  transform: none;
+  transition: none;
+}
+
+.media-placeholder__plate--name {
+  color: #111110;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+/* ---------- /redazioni.html: one colour from top to bottom ----------
+   On the home page the newsrooms are a dark band between paper sections, and the crests mark the change.
+   Here they are the whole page: masthead, list and footer share the band's colour, so there is nothing
+   to mark and the crests would only break the surface. */
+.page-newsrooms {
+  background: var(--band);
+}
+
+.page-newsrooms .masthead {
+  /* The masthead's parts draw with these tokens: flipping them here turns its ink light on the band */
+  --ink: #F3F0E8;
+  --paper: var(--band);
+  --paper-raised: var(--band);
+  --line-strong: color-mix(in srgb, #F3F0E8 18%, transparent);
+  background: color-mix(in srgb, var(--band) 90%, transparent);
+  color: #F3F0E8;
+}
+
+.page-newsrooms .newsrooms,
+.page-newsrooms .site-footer {
+  margin-top: 0;
+  background: var(--band);
+}
+
+.page-newsrooms :is(.newsrooms, .site-footer)::before,
+.page-newsrooms :is(.newsrooms, .site-footer)::after {
+  display: none;
+}
+
+/* A hairline is enough between the list and the footer */
+.page-newsrooms .newsrooms {
+  border-bottom: 1.5px solid color-mix(in srgb, #F3F0E8 14%, transparent);
+}
+
+/* New running text wraps without a lone last word (impeccable "straggler" advisories) */
+:is(.care__item p, .press__fact dd, .place__empty, .how-hero__lead, .place-zone__name) {
+  text-wrap: pretty;
+}
+
+/* "Mostra tutte le redazioni": the one big way on, filled and full width, so the folded list reads as a
+   preview with an obvious continuation; the link to the full page sits beside it, quieter */
+.newsrooms__actions {
+  align-items: center;
+}
+
+.newsrooms .newsrooms__actions .newsrooms__more:not(.newsrooms__all) {
+  flex: 1 1 18rem;
+  justify-content: center;
+  min-height: 3.5rem;
+  border-color: #F3F0E8;
+  background: #F3F0E8;
+  color: #111110;
+  font-size: 1.0625rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .newsrooms .newsrooms__actions .newsrooms__more:not(.newsrooms__all):hover {
+    background: var(--lld);
+    border-color: var(--lld);
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "name": "Laurin · Le notizie dell'Alto Adige",
+  "short_name": "Laurin",
+  "description": "Le notizie di tutte le redazioni dell'Alto Adige in un posto solo, in italiano, tedesco e ladino. Ogni titolo porta alla fonte.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#F3F0E8",
+  "theme_color": "#F3F0E8",
+  "categories": ["news"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cerca tra le notizie", "short_name": "Cerca", "url": "/?cerca=1", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Le redazioni", "url": "/redazioni.html", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

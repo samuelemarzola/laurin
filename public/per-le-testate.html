@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Per le redazioni · Laurin</title>
+  <meta name="description" content="Cosa prende Laurin dalle testate dell'Alto Adige, cosa restituisce e come ogni redazione decide le regole per sé: titolo, breve estratto e link, sempre verso la fonte.">
+  <meta property="og:title" content="Laurin, per le redazioni">
+  <meta property="og:site_name" content="Laurin">
+  <meta name="author" content="Samuele Marzola">
+  <meta property="og:description" content="Titolo, breve estratto e link: ogni lettore finisce sul sito di chi ha scritto la notizia.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="/og.png">
+  <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<!--
+  The page a newsroom (or a webmaster who found "Laurin/1.0" in the server logs: the crawler's
+  User-Agent points here) reads to know what Laurin takes, what it gives back and how to opt out.
+  Every claim on it matches the code: 280-character excerpts (ingestion), the 7-day retention
+  (RETENTION_DAYS), the 15-minute floor between two reads of one feed (sources.fetch_interval_minutes),
+  cookieless per-outlet click counts (GoatCounter, data-outlet on every outbound link).
+  The contact lives in one place, the legal notice's "Rimozioni e segnalazioni": this page links there.
+-->
+<body class="how press">
+  <a class="skip-link" href="#main" data-i18n="skip">Vai al contenuto</a>
+
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <p class="masthead__title">
+        <a class="wordmark" href="/" translate="no">
+          <span class="wordmark__name">laurin</span>
+        </a>
+      </p>
+      <div class="masthead__tools">
+        <a class="how-back" href="/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span data-i18n="back">Torna alle notizie</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="how-hero">
+      <div class="wrap">
+        <h1 class="how-hero__title" data-i18n="title">Per le redazioni</h1>
+        <p class="how-hero__lead" data-i18n="lead">Laurin raccoglie i titoli delle testate dell'Alto Adige e porta chi legge sul loro sito. Qui c'è cosa prende, cosa restituisce e come ogni redazione decide le regole per sé.</p>
+        <ul class="press__deal">
+          <li><strong data-i18n="dealTake">Prende</strong> <span data-i18n="dealTakeWhat">titolo, 280 caratteri, link</span></li>
+          <li><strong data-i18n="dealGive">Restituisce</strong> <span data-i18n="dealGiveWhat">il lettore, a un clic</span></li>
+          <li><strong data-i18n="dealKeep">Tiene</strong> <span data-i18n="dealKeepWhat">7 giorni, poi cancella</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="how-section" aria-labelledby="take-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="take-title" data-i18n="takeTitle">Cosa prende</h2>
+          <p class="how-section__lead" data-i18n="takeLead">Quello che serve a far capire di cosa parla un articolo, e niente di più. Il resto resta sul sito della testata.</p>
+        </div>
+        <ul class="care">
+          <li class="care__item">
+            <h3 data-i18n="take1Title">Il titolo e poche righe</h3>
+            <p data-i18n="take1Text">Il titolo, al massimo 280 caratteri dell'estratto che la testata stessa mette nel feed, la data e il link. Mai il testo dell'articolo.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="take2Title">Solo quello che è pubblico</h3>
+            <p data-i18n="take2Text">I feed RSS pubblici e, dove mancano, la pagina indice della testata. Nessun contenuto in abbonamento, nessun accesso riservato.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="take3Title">Un'anteprima</h3>
+            <p data-i18n="take3Text">La foto che la testata indica come anteprima, ridotta e mostrata accanto al titolo. Anche la foto porta all'articolo.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="take4Title">Per sette giorni</h3>
+            <p data-i18n="take4Text">Dopo 7 giorni titoli ed estratti vengono cancellati in automatico. Laurin non è un archivio e non lo diventa.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="how-section" aria-labelledby="give-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="give-title" data-i18n="giveTitle">Cosa restituisce</h2>
+          <p class="how-section__lead" data-i18n="giveLead">Laurin non ha una pagina di lettura sua: ogni strada porta all'articolo originale.</p>
+        </div>
+        <ul class="care">
+          <li class="care__item">
+            <h3 data-i18n="give1Title">Il lettore, a un clic</h3>
+            <p data-i18n="give1Text">Il titolo, la foto e il pulsante «Leggi su …» aprono l'articolo sul sito della testata. Ogni clic verso una redazione viene contato in forma anonima, senza cookie.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="give2Title">Lo stesso spazio a tutti</h3>
+            <p data-i18n="give2Text">In apertura una storia per testata: chi pubblica di più non riempie la pagina. Ogni redazione ha la sua scheda, con logo, descrizione e link al sito.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="give3Title">Lettori dall'altra lingua</h3>
+            <p data-i18n="give3Text">Chi legge in italiano incontra le testate in tedesco e in ladino, e viceversa. Dove il browser lo permette, i titoli si traducono sul dispositivo; l'articolo si legge alla fonte.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="give4Title">Le notizie del paese</h3>
+            <p data-i18n="give4Text">Le pagine per comune, come /luogo/merano, portano le storie locali a chi abita lì, da tutte le testate insieme.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="how-section" aria-labelledby="rules-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="rules-title" data-i18n="rulesTitle">Le regole le decide la redazione</h2>
+          <p class="how-section__lead" data-i18n="rulesLead">Una testata può chiedere in qualsiasi momento di uscire da Laurin, di comparire senza foto (al loro posto c'è il suo logo) o con il solo titolo, oppure di correggere come viene presentata: nome, logo, descrizione. Basta scrivere, senza bisogno di spiegare il perché.</p>
+        </div>
+        <dl class="press__facts">
+          <div class="press__fact">
+            <dt data-i18n="botTitle">Come si presenta il robot</dt>
+            <dd><code translate="no">Laurin/1.0</code> <span data-i18n="botText">nell'intestazione User-Agent, con il link a questa pagina.</span></dd>
+          </div>
+          <div class="press__fact">
+            <dt data-i18n="paceTitle">Quanto spesso passa</dt>
+            <dd data-i18n="paceText">Al massimo una volta ogni 15 minuti per feed; i settimanali ogni due ore.</dd>
+          </div>
+          <div class="press__fact">
+            <dt data-i18n="feedTitle">Per gli uffici stampa</dt>
+            <dd><span data-i18n="feedText">Un feed RSS con gli stessi filtri della pagina: testata, tema, comune o parola.</span> <a class="link" href="/rss.xml?q=Brennero" translate="no">/rss.xml?q=Brennero</a></dd>
+          </div>
+        </dl>
+        <p class="press__cta">
+          <a class="button" href="/note-legali.html#rimozioni" data-i18n="write">Scrivi per la tua testata</a>
+          <a class="link" href="/redazioni.html" data-i18n="seeNewsrooms">Le redazioni su Laurin</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="site-footer__flags" aria-hidden="true"><span></span><span></span><span></span></p>
+      <p class="site-footer__statement" data-i18n="footerStatement">Informati. Fatti un'idea. Partecipa.</p>
+      <div class="site-footer__legal">
+        <nav class="site-footer__links" aria-label="Informazioni legali" data-i18n-aria="legalNav">
+          <a class="link" href="/privacy.html" data-i18n="privacyLink">Privacy policy</a>
+          <a class="link" href="/cookie.html" data-i18n="cookieLink">Cookie policy</a>
+          <a class="link" href="/note-legali.html" data-i18n="legalLink">Note legali</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/per-le-testate.js"></script>
+</body>
+</html>

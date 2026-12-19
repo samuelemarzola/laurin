@@ -60,7 +60,7 @@ const translations = {
     care2Title: "Drei Sprachen, ein Ort",
     care2Text: "Italienisch, Deutsch und Ladinisch auf derselben Seite. Die Oberfläche spricht die Sprache deines Browsers, die Meldungen bleiben in ihrer.",
     care3Title: "Leicht",
-    care3Text: "Kein Framework im Browser: die ganze Oberfläche wiegt komprimiert unter 50 KB. Die Bilder der Medien werden on the fly verkleinert und in WebP umgewandelt.",
+    care3Text: "Kein Framework im Browser: die ganze Oberfläche wiegt komprimiert unter 80 KB. Die Bilder der Medien werden on the fly verkleinert und in WebP umgewandelt.",
     care4Title: "Für alle",
     care4Text: "Per Tastatur bedienbar, gut lesbar mit Screenreader, respektiert reduzierte Bewegung und hat ein helles und ein dunkles Design.",
     care5Title: "Auf der Seite der Redaktionen",

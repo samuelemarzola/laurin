@@ -4,7 +4,8 @@ import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { config } from "../config.js";
 import type { Database } from "../db/client.js";
-import { articles } from "../db/schema.js";
+import { articles, sources } from "../db/schema.js";
+import { allowsImages } from "../sources/publisher-policies.js";
 import { upgradeImageUrl } from "../ingestion/image-url.js";
 
 /** Widths the page asks for in its srcset; anything else is rounded up to the next one. */
@@ -54,10 +55,13 @@ export async function registerImageProxy(app: FastifyInstance, db: Database): Pr
       }
 
       const [article] = await db
-        .select({ imageUrl: articles.imageUrl })
+        .select({ imageUrl: articles.imageUrl, sourceSlug: sources.slug })
         .from(articles)
+        .innerJoin(sources, eq(articles.sourceId, sources.id))
         .where(eq(articles.id, request.params.id))
         .limit(1);
+      // An outlet that asked for no photos (PUBLISHER_POLICIES) gets none here either, even by direct address
+      if (article && !allowsImages(article.sourceSlug)) return reply.code(404).send({ error: "No image" });
       const sourceUrl = upgradeImageUrl(article?.imageUrl);
       if (!sourceUrl || !isPublicHttpUrl(sourceUrl)) return reply.code(404).send({ error: "No image" });
 

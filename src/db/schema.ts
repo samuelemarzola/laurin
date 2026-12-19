@@ -90,6 +90,11 @@ export const articles = pgTable(
     imageUrl: varchar("image_url", { length: 1000 }),
     language: languageEnum("language").notNull(),
     category: varchar("category", { length: 50 }),
+    /**
+     * Municipality and district slugs the story is about (src/places). Null means "not looked at yet":
+     * rows stored before the column existed are tagged by the fetch job, an empty list means "no place".
+     */
+    places: text("places").array(),
     contentType: contentTypeEnum("content_type").notNull().default("article"),
     contentHash: varchar("content_hash", { length: 64 }).notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
@@ -102,6 +107,8 @@ export const articles = pgTable(
     index("articles_published_at_idx").on(table.publishedAt.desc()),
     index("articles_content_hash_idx").on(table.contentHash),
     index("articles_language_idx").on(table.language),
+    // "News from Merano" asks for rows whose places overlap a list: a GIN index answers that directly
+    index("articles_places_idx").using("gin", table.places),
   ],
 );
 

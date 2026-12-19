@@ -10,6 +10,7 @@ import { ScrapingIngestor } from "./scraping-ingestor.js";
 import { KontentIngestor } from "./kontent-ingestor.js";
 import type { Ingestor, RawArticle } from "./types.js";
 import { classifyTopic } from "./topic.js";
+import { findPlaces } from "../places/match.js";
 
 export type IngestorRegistry = Record<Feed["ingestionMethod"], Ingestor>;
 
@@ -119,6 +120,7 @@ function toNewArticle(raw: RawArticle, feed: Feed, now: Date, backlogIndex: numb
     imageUrl: raw.imageUrl,
     language: resolveLanguage(feed.language, `${raw.title} ${raw.summary ?? ""}`),
     category: feed.category ?? classifyTopic(raw),
+    places: findPlaces({ title: raw.title, summary: raw.summary, url: raw.url }),
     contentType: feed.contentType,
     contentHash: computeContentHash(raw.title),
     publishedAt,

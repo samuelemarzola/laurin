@@ -13,6 +13,18 @@
   <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="Laurin · Le notizie dell'Alto Adige" href="/rss.xml">
+  <!-- Lets search engines show a search box for Laurin; ?q= is the page's own search -->
+  <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "WebSite", "name": "Laurin", "url": "/", "inLanguage": ["it", "de", "lld"],
+     "potentialAction": {"@type": "SearchAction", "target": "/?q={search_term_string}", "query-input": "required name=search_term_string"}}
+  </script>
   <!-- Fonts are served from this site: no visitor data reaches third parties -->
   <link rel="preload" href="/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -62,6 +74,13 @@
         </button>
       </nav>
 
+      <button type="button" class="theme-toggle search-toggle" id="search-toggle" aria-expanded="false" aria-controls="search" aria-label="Cerca tra le notizie" data-i18n-aria="searchOpen">
+        <svg class="theme-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m21 21-4.34-4.34"/>
+          <circle cx="11" cy="11" r="8"/>
+        </svg>
+      </button>
+
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Passa al tema chiaro">
         <svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="4"/>
@@ -73,6 +92,12 @@
       </button>
       </div>
     </div>
+    <form class="search wrap" id="search" role="search" hidden>
+      <label class="visually-hidden" for="search-input" data-i18n="searchLabel">Cerca tra le notizie</label>
+      <input class="search__input" id="search-input" type="search" name="q" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="Cerca: Brennero, Sinner, A22…" data-i18n-placeholder="searchPlaceholder">
+      <button type="submit" class="button" data-i18n="searchSubmit">Cerca</button>
+      <button type="button" class="text-button" id="search-close" data-i18n="searchClose">Chiudi</button>
+    </form>
   </header>
 
   <section class="panorama" id="panorama" aria-label="Il Catinaccio in questo momento" data-i18n-aria="panoramaLabel"></section>
@@ -101,7 +126,13 @@
     </div>
 
     <p class="intro wrap" id="intro">
-      <span data-i18n="introText">Le notizie di tutte le redazioni dell'Alto Adige, in un posto solo. Ogni titolo ti porta alla fonte: leggila lì, è così che il giornalismo locale vive.</span>
+      <span class="intro__text" data-i18n="introText">Le notizie di tutte le redazioni dell'Alto Adige, in un posto solo. Ogni titolo ti porta alla fonte: leggila lì, è così che il giornalismo locale vive.</span>
+      <!-- Shown by translate.js only where the browser can translate on the device -->
+      <button type="button" class="intro__translate" id="translate-toggle" aria-pressed="false" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+        <span data-translate-label></span>
+      </button>
+      <span class="visually-hidden" id="translate-status" role="status"></span>
     </p>
 
     <section class="filters filters--top wrap" aria-labelledby="sources-title">
@@ -123,6 +154,14 @@
         <h3 class="label" id="latest-title"><span class="label__mark" data-i18n="latest">Ultim'ora</span></h3>
         <ul class="latest__list" id="latest-list"></ul>
       </aside>
+    </section>
+
+    <section class="place wrap" id="place" aria-labelledby="place-title" hidden>
+      <div class="section-head">
+        <h2 class="section-head__title" id="place-title" data-i18n="placeTitle">Il tuo paese</h2>
+        <p class="section-head__note" id="place-note"></p>
+      </div>
+      <div class="place__body" id="place-body"></div>
     </section>
 
     <section class="today wrap" id="today" aria-labelledby="today-title" hidden>
@@ -188,10 +227,15 @@
     </section>
 
     <div class="wrap stream-head" id="stream">
-      <h2 class="section-head__title" data-i18n="streamTitle">Tutto, minuto per minuto</h2>
+      <h2 class="section-head__title" id="stream-title" data-i18n="streamTitle">Tutto, minuto per minuto</h2>
       <p class="stream-head__topic" id="stream-topic" hidden>
         <span id="stream-topic-label"></span>
         <button type="button" class="text-button" id="stream-topic-clear" data-i18n="clearTopic">Togli il filtro</button>
+      </p>
+      <p class="stream-head__topic" id="stream-search" hidden>
+        <span id="stream-search-label"></span>
+        <button type="button" class="text-button" id="stream-search-clear" data-i18n="clearSearch">Togli la ricerca</button>
+        <a class="text-button" id="stream-search-rss" type="application/rss+xml" data-i18n="searchRss">Segui con RSS</a>
       </p>
     </div>
 

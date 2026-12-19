@@ -208,13 +208,20 @@ export function createLogo(src, onError) {
   return logo;
 }
 
+/* Lucide icons (ISC licence); circles are written as two arcs so every shape is a <path> */
 const ICON_PATHS = {
   "arrow-up-right": ["M7 7h10v10", "M7 17 17 7"],
   "arrow-right": ["M5 12h14", "m12 5 7 7-7 7"],
   check: ["M20 6 9 17l-5-5"],
+  "map-pin": ["M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", "M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0"],
+  search: ["m21 21-4.34-4.34", "M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0"],
+  rss: ["M4 11a9 9 0 0 1 9 9", "M4 4a16 16 0 0 1 16 16", "M4 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0"],
+  languages: ["m5 8 6 6", "m4 14 6-6 2-3", "M2 5h12", "M7 2h1", "m22 22-5-10-5 10", "M14 18h6"],
+  x: ["M18 6 6 18", "m6 6 12 12"],
 };
 
-function icon(name) {
+/** A Lucide icon as inline SVG, drawn in the colour of the text around it. */
+export function icon(name) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("class", "icon");
