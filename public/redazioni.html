@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Le redazioni che ti raccontano l'Alto Adige · Laurin</title>
+  <meta name="description" content="L'elenco completo delle testate dell'Alto Adige raccolte da Laurin, in italiano, tedesco e ladino: chi sono, cosa raccontano e dove leggerle.">
+  <meta property="og:title" content="Le redazioni che ti raccontano l'Alto Adige">
+  <meta property="og:site_name" content="Laurin">
+  <meta name="author" content="Samuele Marzola">
+  <meta property="og:description" content="Tutte le testate dell'Alto Adige in un unico elenco, ognuna con il link al proprio sito.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script>
+    // Applied before first paint so a saved theme never flashes the other one
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Vai al contenuto</a>
+
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <p class="masthead__title">
+        <a class="wordmark" href="/" translate="no">
+          <span class="wordmark__name">laurin</span>
+        </a>
+      </p>
+      <div class="masthead__tools">
+        <a class="how-back" href="/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span data-i18n="back">Torna alle notizie</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Same section and classes as the block on the home page, so the cards look identical.
+       The grid is never collapsed here: this page is the complete list, with no "show all" button. -->
+  <main id="main" aria-busy="true">
+    <section class="newsrooms newsrooms--page" aria-labelledby="newsrooms-title">
+      <div class="wrap">
+        <div class="newsrooms__head">
+          <h1 class="newsrooms__subtitle" id="newsrooms-title" data-i18n="newsroomsTitle">Le redazioni che ti raccontano l'Alto Adige</h1>
+          <p class="newsrooms__count" id="newsrooms-count"></p>
+        </div>
+        <ul class="newsroom-grid" id="newsroom-grid" data-collapsed="false"></ul>
+        <p class="newsrooms__count" id="newsrooms-error" role="status" hidden data-i18n="loadError">Non è stato possibile caricare l'elenco delle redazioni. Riprova tra poco.</p>
+      </div>
+    </section>
+  </main>
+
+  <span id="new-tab-hint" hidden data-i18n="newTabHint">si apre sul sito della testata, in una nuova scheda</span>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="site-footer__flags" aria-hidden="true"><span></span><span></span><span></span></p>
+      <p class="site-footer__statement" data-i18n="footerStatement">Informati. Fatti un'idea. Partecipa.</p>
+      <div class="site-footer__legal">
+        <nav class="site-footer__links" aria-label="Informazioni legali" data-i18n-aria="legalNav">
+          <a class="link" href="/privacy.html" data-i18n="privacyLink">Privacy policy</a>
+          <a class="link" href="/cookie.html" data-i18n="cookieLink">Cookie policy</a>
+          <a class="link" href="/note-legali.html" data-i18n="legalLink">Note legali</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/redazioni.js"></script>
+</body>
+</html>

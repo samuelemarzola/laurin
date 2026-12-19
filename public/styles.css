@@ -1,0 +1,5187 @@
+/* ============================================================
+   Alto Adige / Südtirol — sistema visivo
+   Pop editoriale a tre colori: carta + inchiostro, bordi pieni,
+   ombre piene nel colore della lingua (IT pomodoro, DE blu, LLD sole).
+   Il lime segnala "live / nuovo".
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+  --paper: #F3F0E8;
+  --paper-raised: #FFFFFF;
+  --ink: #111110;
+  --ink-soft: #57544D;
+  --line: #D9D4C7;
+  --line-strong: #111110;
+  --line-control: #8F8B80;
+  --lime: #D7FF3D;
+  --lime-ink: #111110;
+
+  --it: #FF5B3A;
+  --de: #3D7BFF;
+  --lld: #FFB800;
+  --rosa: #FF5FA2;
+
+  /* Two layers, tinted toward the warm paper instead of neutral grey */
+  --shadow-lift: 0 1px 2px rgb(58 44 22 / 0.08), 0 14px 30px -16px rgb(58 44 22 / 0.42);
+  --footer-bg: #111110;
+  --footer-ink: #F3F0E8;
+  --footer-soft: #BDB9AE;
+
+  --font-display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-body: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, monospace;
+  /* The wordmark's own voice: wide and rounded, used for the word "laurin" and nothing else */
+  --font-wordmark: "Unbounded", var(--font-display);
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --wrap: 1320px;
+  --radius-card: 14px;
+  --radius-media: 10px;
+  --stroke: 2px;
+  --pop: 6px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-hover: 200ms;
+  --dur-media: 280ms;
+  --dur-enter: 380ms;
+  --band: #111110;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F0F0E;
+    --paper-raised: #1A1A18;
+    --ink: #F3F0E8;
+    --ink-soft: #A6A297;
+    --line: #2E2D29;
+    --line-strong: #F3F0E8;
+    --line-control: #6E6A60;
+    --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 32px -16px rgb(0 0 0 / 0.85);
+    --footer-bg: #1A1A18;
+    --band: #23211D;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #0F0F0E;
+  --paper-raised: #1A1A18;
+  --ink: #F3F0E8;
+  --ink-soft: #A6A297;
+  --line: #2E2D29;
+  --line-strong: #F3F0E8;
+  --line-control: #6E6A60;
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 32px -16px rgb(0 0 0 / 0.85);
+  --footer-bg: #1A1A18;
+  --band: #23211D;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+  scrollbar-color: var(--line-control) var(--paper);
+  accent-color: var(--ink);
+  caret-color: var(--it);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--de) 32%, var(--paper));
+  color: var(--ink);
+}
+
+/* Vercel guidelines: no double-tap zoom delay on controls, no grey tap flash over our own pressed states */
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--de);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 50;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 2px solid var(--line-strong);
+}
+
+.masthead__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  /* Kept slim on purpose: the masthead should not compete with the sky and the news below it */
+  padding-block: 0.7rem;
+}
+
+.masthead__title {
+  margin: 0;
+  font-weight: inherit;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  line-height: 1;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08em;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: inherit;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordmark__name {
+  font-family: var(--font-wordmark);
+  font-weight: 800;
+  font-size: 0.82em;
+  letter-spacing: -0.02em;
+}
+
+.masthead__tagline {
+  flex: 1 1 14rem;
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+@media (max-width: 62rem) {
+  .masthead__tagline {
+    display: none;
+  }
+}
+
+/* Language filter as stickers: the active one takes its language's colour */
+.language-switch {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.language-switch__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.9rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+}
+
+.language-switch__option[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-1px, -1px) rotate(-2deg);
+}
+
+.language-switch__option[data-lang="it"][aria-pressed="true"] { background: var(--it); color: #111110; }
+.language-switch__option[data-lang="de"][aria-pressed="true"] { background: var(--de); color: #111110; }
+.language-switch__option[data-lang="lld"][aria-pressed="true"] { background: var(--lld); color: #111110; }
+
+.language-switch__option[aria-pressed="true"] .language-dot {
+  box-shadow: 0 0 0 1.5px #111110;
+}
+
+.language-switch__option:active {
+  transform: scale(0.96);
+}
+
+.masthead__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  background: var(--lld);
+  color: #111110;
+}
+
+.theme-toggle:active {
+  transform: scale(0.96);
+}
+
+.theme-toggle__icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-toggle__sun circle {
+  fill: currentColor;
+}
+
+.theme-toggle__moon path {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The icon shows the theme you switch to: the sun on dark, the moon on light */
+.theme-toggle__sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-toggle__moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle__sun {
+    display: block;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle__moon {
+    display: none;
+  }
+}
+
+.language-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1.5px var(--paper-raised);
+}
+
+.language-dot--it { background: var(--it); }
+.language-dot--de { background: var(--de); }
+.language-dot--lld { background: var(--lld); }
+
+@media (max-width: 40rem) {
+  .masthead__inner {
+    justify-content: center;
+  }
+
+  .masthead__tools {
+    width: 100%;
+  }
+
+  .language-switch {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .language-switch__option {
+    flex: 1 1 0;
+    padding: 0 0.4rem;
+  }
+}
+
+/* ---------- Shared bits ---------- */
+
+.label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+/* Lime's one job: "live / new" */
+.label__mark {
+    color: inherit;
+  padding: 0;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.meta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.65rem;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+/* Mono only where it is data: times */
+.meta__time {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* Publisher icons sit on white so dark and transparent logos stay readable in both themes */
+.logo {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 1px;
+  border-radius: 5px;
+  background: #FFFFFF;
+  object-fit: contain;
+  box-shadow: 0 0 0 1px rgb(17 17 16 / 0.12);
+}
+
+/* Language as a small sticker in its own colour */
+.lang-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border: 1.5px solid #111110;
+  border-radius: 999px;
+  background: var(--ink-soft);
+  color: #111110;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.lang-tag--it { background: var(--it); }
+.lang-tag--de { background: var(--de); }
+.lang-tag--lld { background: var(--lld); }
+
+/* Headline links: on hover the title gets a highlighter stroke in its language's colour */
+.lead__link,
+.latest__link,
+.card__link {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(var(--accent, var(--lime)), var(--accent, var(--lime)));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 0.38em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 260ms var(--ease-out);
+}
+
+.lead__link:focus-visible,
+.latest__link:focus-visible,
+.card__link:focus-visible {
+  background-size: 100% 0.38em;
+}
+
+.lead--it, .card--it, .latest__item--it { --accent: var(--it); }
+.lead--de, .card--de, .latest__item--de { --accent: var(--de); }
+.lead--lld, .card--lld, .latest__item--lld { --accent: var(--lld); }
+
+/* The whole story is clickable, but only the headline is the link's accessible name */
+.lead__link::after,
+.latest__link::after,
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.lead__link:focus-visible,
+.latest__link:focus-visible,
+.card__link:focus-visible {
+  outline: none;
+}
+
+.lead__link:focus-visible::after,
+.latest__link:focus-visible::after,
+.card__link:focus-visible::after {
+  outline: 3px solid var(--de);
+  outline-offset: 3px;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1.5px;
+  transition: background-size var(--dur-hover) var(--ease-out);
+  padding-bottom: 2px;
+}
+
+.link:hover {
+  background-size: 100% 3px;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease, border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+}
+
+.button:hover {
+  background: var(--lld);
+  color: #111110;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button--quiet {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-control);
+  font-size: 0.9375rem;
+}
+
+.button--quiet {
+  border-color: var(--ink);
+}
+
+.button--quiet:hover {
+  background: var(--lld);
+  color: #111110;
+}
+
+/* Loading keeps the label (Vercel) and adds a small indicator */
+.spinner {
+  display: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.button[aria-busy="true"] .spinner {
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+
+.text-button {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color var(--dur-hover) ease;
+}
+
+.text-button:hover {
+  color: var(--ink);
+}
+
+.text-button[hidden] {
+  display: none;
+}
+
+/* ---------- Front page: lead + latest ---------- */
+
+.front {
+  display: grid;
+  gap: 2rem;
+  padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(2rem, 4vw, 3.5rem);
+}
+
+.front[hidden] {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .front {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 3.5vw, 3.5rem);
+    align-items: start;
+  }
+}
+
+.lead {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
+
+.lead__media {
+  position: relative;
+  overflow: hidden;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  aspect-ratio: 16 / 9;
+  background: var(--line);
+}
+
+.lead__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-media) var(--ease-out);
+}
+
+/* A sticker slapped on the lead story */
+.sticker {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  padding: 0.3rem 0.75rem;
+  border: var(--stroke) solid #111110;
+  border-radius: 999px;
+  background: var(--accent, var(--lime));
+  color: #111110;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  box-shadow: 3px 3px 0 #111110;
+  rotate: -3deg;
+  pointer-events: none;
+}
+
+.lead__title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lead__summary {
+  margin: 0;
+  max-width: 52ch;
+  text-wrap: pretty;
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* No photo: the lead becomes a full-colour poster in its language's colour */
+.lead--text {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: var(--stroke) solid #111110;
+  border-radius: var(--radius-card);
+  background: var(--accent, var(--paper-raised));
+  color: #111110;
+  min-height: 22rem;
+  align-content: end;
+}
+
+.lead--text .lead__title {
+  font-size: clamp(2.4rem, 5.4vw, 4.8rem);
+}
+
+.lead--text .lead__summary,
+.lead--text .meta,
+.lead--text .meta__source {
+  color: #111110;
+}
+
+.lead--text .lead__link {
+  background-image: linear-gradient(#111110, #111110);
+  background-size: 0% 0.08em;
+  background-position: 0 100%;
+}
+
+.latest {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (min-width: 62rem) {
+  .latest {
+    border-left: var(--stroke) solid var(--ink);
+    padding-left: clamp(1.5rem, 2.5vw, 2.5rem);
+  }
+}
+
+.latest__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A timeline: the time anchors each row; the last half hour glows lime */
+.latest__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 1rem;
+  border-bottom: 1.5px dashed var(--line-control);
+}
+
+.latest__item:last-child {
+  border-bottom: 0;
+}
+
+.latest__time {
+  justify-self: start;
+  align-self: start;
+  padding: 0;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.latest__time--fresh {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.latest__body {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.latest__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lead__title,
+.latest__title,
+.card__title {
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+/* Only German compounds need automatic hyphenation, and only in narrow columns */
+.latest__title:lang(de),
+.card__title:lang(de) {
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
+/* ---------- Sources filter ---------- */
+
+.filters {
+  padding-block: 1.25rem;
+}
+
+.filters__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--line-strong);
+}
+
+.filters__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.filters__count {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.75rem;
+  text-transform: none;
+  color: var(--ink-soft);
+  margin-left: 0.35rem;
+}
+
+.chips {
+  list-style: none;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0.5rem var(--gutter) 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  /* The strip scrolls: the trailing chip fades out instead of being cut flush at the edge */
+  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* A scrolling flex row ignores its end padding: this spacer keeps the last chip off the edge */
+.chips::after {
+  content: "";
+  flex: 0 0 calc(var(--gutter) - 0.5rem);
+}
+
+@media (min-width: 62rem) {
+  .chips {
+    margin: 0;
+    padding-inline: 0;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .chips::after {
+    content: none;
+  }
+
+  .chips {
+    mask-image: none;
+  }
+}
+
+.chips > li {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  /* Compact pills: the whole list is open from the start, so each one stays small (36px still clears WCAG 2.2 target size) */
+  min-height: 2.25rem;
+  padding: 0 0.8rem 0 0.25rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease, color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--line-strong);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip__avatar {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.6875rem;
+  letter-spacing: -0.02em;
+}
+
+.chip__avatar--logo {
+  overflow: hidden;
+  background: #FFFFFF;
+  color: transparent;
+  position: relative;
+}
+
+.chip__avatar--logo .logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.chip[aria-pressed="true"] {
+  box-shadow: 3px 3px 0 var(--lld);
+  background: var(--ink);
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.chip[aria-pressed="true"] .chip__avatar {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.chips__more {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .chips[data-collapsed="true"] > li:nth-child(n + 9):not(:has([aria-pressed="true"])) {
+    display: none;
+  }
+
+  .chips__more:not([hidden]) {
+    display: inline-block;
+    margin-top: 0.25rem;
+  }
+}
+
+/* ---------- Feed ---------- */
+
+.feed {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.day {
+  padding-top: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.day__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.75rem;
+  padding-top: 1.25rem;
+  border-top: var(--stroke) solid var(--ink);
+}
+
+/* Each day is a sticker; colours rotate through the three languages, today is lime */
+.day__title {
+  --day: var(--lime);
+  margin: 0;
+  padding: 0.05em 0.3em 0.12em;
+  border: 3px solid #111110;
+  border-radius: 0.22em;
+  background: var(--day);
+  color: #111110;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 6vw, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  box-shadow: 6px 6px 0 #111110;
+  rotate: -3deg;
+}
+
+.day:nth-of-type(3n + 2) .day__title { --day: var(--de); rotate: 2deg; }
+.day:nth-of-type(3n + 3) .day__title { --day: var(--it); rotate: -2deg; }
+.day:nth-of-type(3n + 4) .day__title { --day: var(--lld); rotate: 2.5deg; }
+
+.day__date {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* ---------- Editorial blocks ---------- */
+
+.day__blocks {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.25rem);
+}
+
+.block {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(0.875rem, 1.6vw, 1.25rem);
+}
+
+/* Feature: one big story, two beside it */
+@media (min-width: 48rem) {
+  .block--feature {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .block--feature > .card--feature {
+    grid-row: span 2;
+  }
+}
+
+/* Row: photos side by side */
+.block--row {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+/* List: headline columns separated by rules, the densest moment of the page */
+.block--list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  column-gap: clamp(1.5rem, 3vw, 2.5rem);
+  row-gap: 0;
+  padding-top: 0.25rem;
+  border-top: var(--stroke) solid var(--ink);
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+
+.card__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--line);
+  border-bottom: var(--stroke) solid var(--ink);
+}
+
+.card__media:empty {
+  display: none;
+}
+
+.card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-media) var(--ease-out);
+}
+
+.card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.15rem 1.25rem;
+}
+
+.card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.card__summary {
+  margin: 0;
+  max-width: 56ch;
+  text-wrap: pretty;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card__summary:empty {
+  display: none;
+}
+
+.card__brand {
+  display: none;
+}
+
+.card--feature .card__media {
+  aspect-ratio: 16 / 10;
+}
+
+@media (min-width: 48rem) {
+  .card--feature .card__media {
+    aspect-ratio: auto;
+    flex: 1;
+    min-height: 18rem;
+    position: relative;
+  }
+
+  .card--feature .card__image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .card--feature .card__body {
+    flex: 0 0 auto;
+  }
+}
+
+.card--feature .card__title {
+  font-size: clamp(1.75rem, 2.8vw, 2.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.card--feature .card__summary {
+  font-size: 1rem;
+}
+
+.card--medium .card__media {
+  aspect-ratio: 16 / 9;
+}
+
+/* The two stories beside a feature are headline + photo: they set the feature's height, so they stay compact */
+.card--medium .card__summary {
+  display: none;
+}
+
+/* No photo: a full-colour card in the story's language colour, the outlet's logo as the picture */
+.card--text {
+  background: var(--accent, var(--paper-raised));
+  color: #111110;
+  border-color: #111110;
+}
+
+.card--text .meta,
+.card--text .meta__source,
+.card--text .card__summary {
+  color: #111110;
+}
+
+.card--text .lang-tag {
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+
+.card--text .card__link {
+  background-image: linear-gradient(#111110, #111110);
+  background-size: 0% 0.08em;
+  background-position: 0 100%;
+}
+
+.card--text .card__brand {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  padding: 4px;
+  border: var(--stroke) solid #111110;
+  border-radius: 50%;
+  rotate: -6deg;
+}
+
+.card--text .card__title {
+  font-size: 1.5rem;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.card--text.card--feature .card__title {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+}
+
+.card--text .card__summary {
+  margin-top: auto;
+  -webkit-line-clamp: 5;
+}
+
+/* List item: headline + source, small round photo, a dashed rule below; no box */
+.card--list {
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1rem;
+  border: 0;
+  border-bottom: 1.5px dashed var(--line-control);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.card--list .card__media {
+  flex: 0 0 4.75rem;
+  aspect-ratio: 1;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+}
+
+.card--list .card__body {
+  padding: 0;
+  gap: 0.4rem;
+}
+
+.card--list .card__title {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.card--list .meta,
+.card--list .meta__source {
+  color: inherit;
+}
+
+.card--list .meta {
+  color: var(--ink-soft);
+}
+
+.card--list .meta__source {
+  color: var(--ink);
+}
+
+.card--list .card__link {
+  background-image: linear-gradient(var(--accent, var(--lime)), var(--accent, var(--lime)));
+  background-size: 0% 0.38em;
+  background-position: 0 88%;
+}
+
+.card--list .card__link::after {
+  border-radius: 4px;
+}
+
+.feed__status {
+  margin: 2.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.feed__status:empty {
+  display: none;
+}
+
+.notice {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 3rem auto 0;
+  padding: 2rem clamp(1.25rem, 4vw, 2.5rem);
+  border: 1.5px dashed var(--line-control);
+  border-radius: var(--radius-card);
+  text-align: center;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+.notice__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.notice__body {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.notice--error {
+  border-style: solid;
+  border-color: var(--it);
+}
+
+.skeleton {
+  display: grid;
+  gap: 2rem;
+  padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(2rem, 4vw, 3.5rem);
+}
+
+.skeleton[hidden] {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .skeleton {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 3.5vw, 3.5rem);
+  }
+}
+
+.skeleton__lead,
+.skeleton__latest {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.skeleton__row {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.skeleton__block,
+.skeleton__line {
+  border-radius: 8px;
+  background: linear-gradient(100deg, var(--line) 30%, color-mix(in srgb, var(--line) 45%, var(--paper)) 50%, var(--line) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeleton__media {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card);
+}
+
+.skeleton__line {
+  height: 1rem;
+}
+
+.skeleton__line--short { width: 35%; height: 0.75rem; }
+.skeleton__line--label { width: 30%; height: 1.4rem; }
+.skeleton__line--title { height: clamp(2rem, 4vw, 3.4rem); }
+.skeleton__line--mid { width: 65%; }
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+.fresh {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.4rem 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  box-shadow: 0 16px 36px -14px rgb(17 17 16 / 0.6);
+  cursor: pointer;
+  translate: -50% 0;
+  opacity: 1;
+  transition: translate 260ms var(--ease-out), opacity 260ms var(--ease-out), transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+
+  @starting-style {
+    opacity: 0;
+    translate: -50% 12px;
+  }
+}
+
+.fresh[hidden] {
+  display: none;
+}
+
+.fresh:hover {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.fresh:active {
+  transform: scale(0.97);
+}
+
+.fresh__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.fresh:hover .fresh__dot {
+  background: var(--lime-ink);
+}
+
+.fresh__action {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+.load-more {
+  display: flex;
+  margin: 2.5rem auto 0;
+}
+
+.load-more[hidden] {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .load-more {
+    width: 100%;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+  padding-block: clamp(3rem, 7vw, 6rem) 2.5rem;
+}
+
+.site-footer__statement {
+  margin: 0 0 clamp(2rem, 5vw, 4rem);
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* The three language colours as a sign-off */
+.site-footer__flags {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__flags span {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: var(--stroke) solid var(--footer-ink);
+  border-radius: 50%;
+}
+
+.site-footer__flags span:nth-child(1) { background: var(--it); }
+.site-footer__flags span:nth-child(2) { background: var(--de); }
+.site-footer__flags span:nth-child(3) { background: var(--lld); }
+
+.site-footer__row {
+  display: grid;
+  gap: 1rem 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(243 240 232 / 0.16);
+  font-size: 0.9375rem;
+  color: var(--footer-soft);
+}
+
+.site-footer__row p {
+  margin: 0;
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+
+.site-footer .link {
+  color: var(--footer-ink);
+  font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  .site-footer__row {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Cards fade in when added (load more, filters) instead of popping; hover movement is gated below */
+.card {
+  transition: opacity 200ms ease, transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Pop hover, only where a real pointer hovers: the card hops up-left onto a solid drop in its language colour */
+@media (hover: hover) and (pointer: fine) {
+  .card:not(.card--list):hover {
+    transform: translate(calc(var(--pop) * -1), calc(var(--pop) * -1)) rotate(-0.6deg);
+    box-shadow: var(--pop) var(--pop) 0 var(--accent, var(--ink));
+  }
+
+  .card--text:hover {
+    box-shadow: var(--pop) var(--pop) 0 #111110;
+  }
+
+  .card:hover .card__image,
+  .lead:hover .lead__media img {
+  }
+
+  .card:hover .card__link,
+  .lead:hover .lead__link,
+  .latest__item:hover .latest__link {
+    background-size: 100% 0.38em;
+  }
+
+  .card--text:hover .card__link,
+  .lead--text:hover .lead__link {
+    background-size: 100% 0.08em;
+  }
+
+  .button:hover,
+  .chip:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .chip[aria-pressed="true"]:hover {
+    box-shadow: 4px 4px 0 var(--lld);
+  }
+
+  .button:hover:active,
+  .chip:hover:active {
+    transform: translate(0, 0) scale(0.98);
+    box-shadow: 0 0 0 var(--ink);
+  }
+}
+
+/* Pressing lands the card back on the page */
+.card:not(.card--list):active {
+  transform: translate(0, 0);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* One entrance, on the first load only: filters and "show new" must not replay it */
+.is-first-load [data-enter] {
+  animation: enter var(--dur-enter) var(--ease-out) both;
+}
+
+.is-first-load .latest[data-enter] {
+  animation-delay: 60ms;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__block,
+  .skeleton__line {
+    background: var(--line);
+    animation: none;
+  }
+
+  /* Fewer, gentler animations, not zero: opacity and colour stay, anything that moves goes */
+  .is-first-load [data-enter] {
+    animation-name: fade;
+  }
+
+  .card,
+  .card__image,
+  .lead__media img,
+  .chip,
+  .button,
+  .fresh,
+  .theme-toggle,
+  .language-switch__option {
+    transition-property: opacity, background-color, color, border-color, box-shadow, background-size;
+  }
+
+  .fresh {
+    @starting-style {
+      translate: -50% 0;
+    }
+  }
+
+  .spinner {
+    animation-duration: 1.6s;
+  }
+
+  .card:hover,
+  .card:active,
+  .chip:hover,
+  .chip:active,
+  .button:hover,
+  .button:active,
+  .fresh:active,
+  .theme-toggle:active,
+  .language-switch__option:active,
+  .card:hover .card__image,
+  .lead:hover .lead__media img {
+    transform: none;
+  }
+
+  .language-switch__option[aria-pressed="true"],
+  .day__title,
+  .sticker,
+  .card--text .card__brand {
+    transform: none;
+    rotate: none;
+  }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+/* ---------- Headline ribbon ---------- */
+
+.marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  /* First band of the page: only the edge toward the sky needs a rule */
+  border-bottom: var(--stroke) solid #111110;
+  background: var(--lime);
+  color: #111110;
+}
+
+.marquee[hidden] {
+  display: none;
+}
+
+.marquee__toggle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  border: var(--stroke) solid #111110;
+  border-radius: 50%;
+  background: #111110;
+  color: var(--lime);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+}
+
+.marquee__toggle:hover {
+  background: var(--lime);
+  color: #111110;
+}
+
+.marquee__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  /* Lucide shapes, filled and outlined with the same 2px round stroke, so the corners match the other icons */
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.marquee__icon--play,
+.marquee[data-paused="true"] .marquee__icon--pause {
+  display: none;
+}
+
+.marquee[data-paused="true"] .marquee__icon--play {
+  display: block;
+}
+
+.marquee__viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 3rem), transparent);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+
+/* Hover, keyboard focus or the pause button stop the ribbon so it can be read and clicked */
+.marquee:hover .marquee__track,
+.marquee:focus-within .marquee__track,
+.marquee[data-paused="true"] .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__item {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee__item::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-inline: 16px 12px;
+  border: 1.5px solid #111110;
+  border-radius: 50%;
+  background: #111110;
+}
+
+.marquee__item--it::before { background: var(--it); }
+.marquee__item--de::before { background: var(--de); }
+.marquee__item--lld::before { background: var(--lld); }
+
+.marquee__link {
+  display: block;
+  padding-block: 0.7rem;
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.marquee__link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.marquee__link:focus-visible {
+  outline: 3px solid #111110;
+  outline-offset: -3px;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+
+/* ---------- Block stickers & colour panels ---------- */
+
+.block-wrap {
+  display: grid;
+  gap: 1rem;
+}
+
+.block__label {
+  justify-self: start;
+  margin: 0 0 0.25rem;
+  padding: 0.3rem 0.85rem;
+  border: var(--stroke) solid #111110;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  box-shadow: 3px 3px 0 var(--it);
+  rotate: -2deg;
+}
+
+.block-wrap--row .block__label {
+  box-shadow: 3px 3px 0 var(--de);
+  rotate: 1.5deg;
+}
+
+.block-wrap--panel {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: var(--stroke) solid #111110;
+  border-radius: var(--radius-card);
+  background: var(--lld);
+  color: #111110;
+  box-shadow: var(--pop) var(--pop) 0 #111110;
+}
+
+.block-wrap--panel .block__label {
+  background: #111110;
+  color: var(--lld);
+  box-shadow: 3px 3px 0 var(--paper-raised);
+}
+
+.block-wrap--panel .block--list {
+  border-top-color: #111110;
+}
+
+.block-wrap--panel .card--list,
+.block-wrap--panel .card--list .meta,
+.block-wrap--panel .card--list .meta__source {
+  color: #111110;
+}
+
+.block-wrap--panel .card--list {
+  border-bottom-color: rgb(17 17 16 / 0.45);
+}
+
+.block-wrap--panel .card--list .card__media {
+  border-color: #111110;
+}
+
+.block-wrap--panel .card--list .card__link {
+  background-image: linear-gradient(var(--paper-raised), var(--paper-raised));
+}
+
+.block-wrap--panel .lang-tag {
+  border-color: #111110;
+}
+
+/* ---------- Theme switch: the new icon rolls in ---------- */
+
+.theme-toggle__icon {
+  transition: rotate 320ms var(--ease-out), opacity 200ms ease;
+
+  @starting-style {
+    rotate: -90deg;
+    opacity: 0;
+  }
+}
+
+/* ---------- Reduced motion for the bold layer ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* The ribbon stands still and scrolls by hand; its duplicate is not needed */
+  .marquee__track {
+    animation: none;
+  }
+
+  .marquee__viewport {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .marquee__item[aria-hidden="true"],
+  .marquee__toggle {
+    display: none;
+  }
+
+  .block__label,
+  .theme-toggle__icon {
+    rotate: none;
+    transition: none;
+  }
+}
+
+/* ---------- Brand: Laurin ---------- */
+
+.wordmark {
+  align-items: center;
+}
+
+/* ---------- Same story, several outlets ---------- */
+
+.also {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.also[hidden] {
+  display: none;
+}
+
+.also__label {
+  font-weight: 700;
+  margin-right: 0.15rem;
+}
+
+.also__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.9rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background-color var(--dur-hover) ease;
+}
+
+.also__link .logo {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.also__link:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .also__link:hover {
+    background: var(--lld);
+    color: #111110;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+}
+
+.card--text .also,
+.lead--text .also,
+.block-wrap--panel .also {
+  color: #111110;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .also__link:hover,
+  .also__link:active {
+    transform: none;
+  }
+}
+
+/* ---------- Long headlines ---------- */
+
+/* Three lines at most everywhere; the full headline stays in the link's text and tooltip */
+.lead__title,
+.latest__title,
+.card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* The highlighter sits low on the line: keep a little room so the clamp does not shave it */
+.lead__title,
+.card__title {
+  padding-bottom: 0.06em;
+}
+
+/* Big slots scale long headlines down instead of letting them fill the screen */
+.lead--long .lead__title {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+}
+
+.lead--xlong .lead__title {
+  font-size: clamp(1.75rem, 2.9vw, 2.7rem);
+  line-height: 1.04;
+}
+
+.lead__summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.card--feature.card--long .card__title {
+  font-size: clamp(1.5rem, 2.2vw, 2.05rem);
+}
+
+.card--feature.card--xlong .card__title {
+  font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+  line-height: 1.1;
+}
+
+.card--long:not(.card--feature):not(.card--list) .card__title {
+  font-size: 1.0625rem;
+}
+
+.latest__title {
+  font-size: 1rem;
+}
+
+.card--text .card__title {
+  -webkit-line-clamp: 5;
+}
+
+.lead--text .lead__title {
+  -webkit-line-clamp: 4;
+}
+
+/* ---------- Windows high contrast ---------- */
+
+/* Backgrounds are dropped in forced colours: selected state and focus need system-coloured edges */
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"],
+  .language-switch__option[aria-pressed="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .card,
+  .lead--text,
+  .notice,
+  .fresh {
+    border: 1px solid CanvasText;
+  }
+
+  .lead__link:focus-visible::after,
+  .latest__link:focus-visible::after,
+  .card__link:focus-visible::after {
+    outline-color: Highlight;
+  }
+
+  .lang-tag::before,
+  .language-dot,
+  .fresh__dot {
+    forced-color-adjust: none;
+  }
+
+  .spinner {
+    border-color: CanvasText;
+    border-right-color: transparent;
+  }
+}
+
+/* ============================================================
+   Home per temi + redazioni (Laurin)
+   ============================================================ */
+
+/* ---------- Front: one lead, two stories beside it ---------- */
+
+/* Wide screens: a letterbox photo, so the two stories beside the lead stay above the fold */
+@media (min-width: 62rem) {
+  .lead__media {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+.front__main {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  min-width: 0;
+}
+
+.seconds {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 1.5rem 0 0;
+  list-style: none;
+  border-top: var(--stroke) solid var(--ink);
+}
+
+.seconds[hidden] {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .seconds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.second,
+.topic__lead,
+.topic__row {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.second__media,
+.topic__media {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-media);
+  background: var(--line);
+}
+
+.second__media img,
+.topic__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-media) var(--ease-out);
+}
+
+.second__title,
+.topic__headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.15rem, 1.6vw, 1.375rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+/* "Leggi su STOL ↗": the outlet's name is the way out of every big story */
+.read-on {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.15rem;
+  padding: 0.3rem 0.75rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8125rem;
+  letter-spacing: 0.005em;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+}
+
+.lead--text .read-on {
+  border-color: #111110;
+  background: #111110;
+  color: #F3F0E8;
+}
+
+/* ---------- Section heads ---------- */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.section-head__title {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* ---------- Topics ---------- */
+
+.topics {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border-top: var(--stroke) solid var(--ink);
+}
+
+.topics[hidden] {
+  display: none;
+}
+
+.topic-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: 44rem;
+}
+
+.topic-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.topic-nav__link:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.topic-nav__link:active {
+  transform: scale(0.97);
+}
+
+.topics__grid {
+  display: grid;
+  gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+}
+
+.topic {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  scroll-margin-top: 7rem;
+}
+
+.topic__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 5px solid var(--ink);
+}
+
+.topic__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.topic__more {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) ease;
+}
+
+.topic__more:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.topic__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic__lead {
+  padding-bottom: 1rem;
+  border-bottom: 1.5px dashed var(--line-control);
+}
+
+.topic__row {
+  gap: 0.3rem;
+  padding-block: 0.85rem;
+  border-bottom: 1.5px dashed var(--line-control);
+}
+
+.topic__row:last-child {
+  border-bottom: 0;
+}
+
+.topic__row-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.03rem;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.topic__row-title:lang(de),
+.second__title:lang(de),
+.topic__headline:lang(de) {
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
+/* Italy & world: a compact, framed reading list closing the topics */
+.world {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+}
+
+.world[hidden] {
+  display: none;
+}
+
+.world__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.world__list {
+  display: grid;
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+.world__list .topic__row:last-child {
+  border-bottom: 1.5px dashed var(--line-control);
+}
+
+/* ---------- Newsrooms & mission ---------- */
+
+.newsrooms {
+  position: relative;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  background: var(--band);
+  color: #F3F0E8;
+  border-bottom: var(--stroke) solid var(--line-strong);
+}
+
+
+.newsrooms__intro {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+@media (min-width: 62rem) {
+  .newsrooms__intro {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.newsrooms__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.newsrooms__text > p {
+  margin: 0 0 1.75rem;
+  max-width: 54ch;
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.6;
+  color: #CFCBC0;
+  text-wrap: pretty;
+}
+
+.pledges {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each pledge opens with a dot in one of the three language colours, like the footer's sign-off */
+.pledges li {
+  position: relative;
+  padding-left: 1.75rem;
+  color: #CFCBC0;
+  line-height: 1.5;
+}
+
+.pledges li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: var(--stroke) solid #F3F0E8;
+  border-radius: 50%;
+  background: var(--it);
+}
+
+.pledges li:nth-child(2)::before { background: var(--de); }
+.pledges li:nth-child(3)::before { background: var(--lld); }
+
+.pledges strong {
+  color: #F3F0E8;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.newsrooms__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--stroke) solid #F3F0E8;
+}
+
+.newsrooms__subtitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.newsrooms__count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #BDB9AE;
+}
+
+/* "28 redazioni": the number of outlets is the headline figure, set as large as the title beside it */
+.newsrooms__count:has(.newsrooms__total) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+}
+
+.newsrooms__total {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.newsrooms__unit {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  color: #F3F0E8;
+}
+
+.newsrooms__today {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+.newsrooms--page .newsrooms__subtitle {
+  text-wrap: balance;
+}
+
+@media (max-width: 40rem) {
+  .newsrooms__today {
+    text-align: start;
+  }
+}
+
+.newsroom-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+/* n + 25: keep in sync with VISIBLE_NEWSROOMS in app.js */
+.newsroom-grid[data-collapsed="true"] > li:nth-child(n + 25) {
+  display: none;
+}
+
+.newsroom {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.9rem 1rem;
+  padding: 1.1rem;
+  border: 1.5px solid #3A3934;
+  border-radius: var(--radius-card);
+  background: #1B1B19;
+  transition: border-color var(--dur-hover) ease;
+}
+
+.newsroom:hover {
+  border-color: #F3F0E8;
+}
+
+.newsroom__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--lld);
+  color: #111110;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.newsroom__badge--logo {
+  background: #FFFFFF;
+  color: transparent;
+}
+
+.newsroom__badge .logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.newsroom__body {
+  align-self: center;
+  min-width: 0;
+}
+
+.newsroom__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.newsroom__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #BDB9AE;
+}
+
+.newsroom__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.newsroom__visit,
+.newsroom__only {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  border: var(--stroke) solid #F3F0E8;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.newsroom__visit {
+  background: #F3F0E8;
+  color: #111110;
+}
+
+.newsroom__visit:hover {
+  background: var(--rosa);
+  border-color: var(--rosa);
+}
+
+.newsroom__only {
+  background: transparent;
+  color: #F3F0E8;
+  border-color: #5A5850;
+}
+
+.newsroom__only:hover {
+  border-color: #F3F0E8;
+}
+
+.newsroom__visit:active,
+.newsroom__only:active {
+  transform: scale(0.97);
+}
+
+.newsrooms .newsrooms__more {
+  margin-top: 1.5rem;
+  border-color: #F3F0E8;
+  color: #F3F0E8;
+}
+
+.newsrooms .newsrooms__more[hidden] {
+  display: none;
+}
+
+/* "+4" and the way to the full list sit side by side; the margin moves from the buttons to the row */
+.newsrooms__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.newsrooms__actions .newsrooms__more {
+  margin-top: 0;
+}
+
+.newsrooms__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+}
+
+/* ---------- Stream head ---------- */
+
+.stream-head {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  scroll-margin-top: 6rem;
+}
+
+.stream-head__topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.stream-head__topic[hidden] {
+  display: none;
+}
+
+/* ---------- Hover for the new story shapes ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .second:hover .card__link,
+  .topic__lead:hover .card__link,
+  .topic__row:hover .card__link {
+    background-size: 100% 0.38em;
+  }
+
+  .second:hover .second__media img,
+  .topic__lead:hover .topic__media img {
+  }
+
+  .second:hover .read-on,
+  .topic__lead:hover .read-on,
+  .lead:hover .read-on {
+    background: var(--accent, var(--lld));
+    color: #111110;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .second__media img,
+  .topic__media img {
+    transition: none;
+  }
+}
+
+/* ---------- Footer: disclaimer, legal links, credits ---------- */
+
+.site-footer__disclaimer {
+  margin: 1.5rem 0 0;
+  max-width: 72ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--footer-soft);
+  text-wrap: pretty;
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(243 240 232 / 0.16);
+  font-size: 0.875rem;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+/* Small text, full-size targets: each footer link is at least 44px tall to the finger */
+.site-footer__links a,
+.site-footer__credits a,
+.site-footer__row a {
+  display: inline-block;
+  padding-block: 0.7rem;
+}
+
+.site-footer__credits {
+  margin: 0;
+  color: var(--footer-soft);
+}
+
+/* ---------- Legal pages ---------- */
+
+.legal {
+  max-width: calc(46rem + 2 * var(--gutter));
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.legal__kicker {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.legal__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.legal__lead {
+  margin: 1.25rem 0 0;
+  font-size: 1.1875rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.legal__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1.75rem 0 0.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: var(--stroke) solid var(--ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.legal__nav [aria-current="page"] {
+  background-size: 100% 3px;
+}
+
+.legal section {
+  margin-top: 2.25rem;
+}
+
+.legal h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.legal h3 {
+  margin: 1.5rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: -0.015em;
+}
+
+.legal p,
+.legal ul {
+  margin: 0 0 1rem;
+  text-wrap: pretty;
+}
+
+.legal ul {
+  padding-left: 1.25rem;
+}
+
+.legal li + li {
+  margin-top: 0.4rem;
+}
+
+.legal code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.legal__table-wrap {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+
+.legal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.legal__table th,
+.legal__table td {
+  padding: 0.65rem 0.75rem;
+  border: 1.5px solid var(--line-control);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal__table th {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.legal__de {
+  margin-top: 3rem !important;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+  font-size: 0.9375rem;
+}
+
+.legal__de p:last-child {
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.site-footer--compact {
+  padding-block: 0 2rem;
+}
+
+.site-footer--compact .site-footer__legal {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* A link styled as a button keeps the button's look */
+a.button {
+  text-decoration: none;
+}
+
+/* ---------- Ultim'ora: photo thumbnails ---------- */
+
+.latest__item--photo {
+  grid-template-columns: 4rem minmax(0, 1fr) 5.5rem;
+}
+
+.latest__thumb {
+  align-self: start;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-media);
+  background: var(--line);
+}
+
+.latest__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-media) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .latest__item:hover .latest__thumb img {
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .latest__thumb img {
+    transition: none;
+  }
+}
+
+/* ---------- Front: three stories of equal weight ----------
+   Every newsroom deserves the same visibility, so the lead is no longer bigger than the two stories
+   beside it: same column width, same photo ratio, same headline size. The lead column is 1fr and the
+   seconds take 2fr split in two, so with matching gaps the three columns come out identical.
+   The sticker stays: it is information (how many newsrooms cover the story), not emphasis. */
+
+.front {
+  --front-gap: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+@media (min-width: 40rem) {
+  .front__main {
+    /* Exactly one third: "1fr 2fr" would make the lead wider, because the 2fr column loses a gap
+       when it splits in two. (100% - 2 gaps) / 3 is the width of every column in the row below. */
+    grid-template-columns: calc((100% - 2 * var(--front-gap)) / 3) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--front-gap);
+  }
+
+  .seconds {
+    gap: var(--front-gap);
+    padding: 0;
+    border-top: 0;
+  }
+}
+
+.front .lead {
+  gap: 0.55rem;
+}
+
+.front__main .lead__media {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-media);
+}
+
+/* All three headlines share the size of the companion stories, whatever their length */
+.front .lead__title,
+.front .lead--long .lead__title,
+.front .lead--xlong .lead__title,
+.front .lead--text .lead__title {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.6vw, 1.375rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  -webkit-line-clamp: 4;
+}
+
+/* The companions carry no summary: the lead drops it too, so all three cards end at the same height */
+.front .lead__summary {
+  display: none;
+}
+
+/* ---------- Landing: six boxes of the same size ----------
+   Ultim'ora no longer sits in a narrow side column: it is the second row of the same grid,
+   three cards built by the same function as the stories above (createSecond). The front stacks
+   its two rows, and the Ultim'ora list uses the same columns and gap as the row above. */
+.front {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 62rem) {
+  .front {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--front-gap, 1.75rem);
+  }
+
+  .latest {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+.latest__list {
+  display: grid;
+  gap: var(--front-gap, 1.5rem);
+}
+
+@media (min-width: 40rem) {
+  .latest__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The cards carry their own time in the meta line: the list needs no row dividers */
+.latest__list > .second {
+  padding: 0;
+  border: 0;
+}
+
+/* A lead without a photo stays a coloured panel, sized like a companion story rather than a poster */
+.front .lead--text {
+  min-height: 0;
+  padding: 1.25rem;
+  border-radius: var(--radius-media);
+}
+
+/* ---------- Review fixes: intro line, topics note, world head, pledge actions ---------- */
+
+/* Headlines never leave one word stranded on the last line */
+.lead__title,
+.second__title,
+.latest__title,
+.card__title,
+.topic__headline {
+  text-wrap: balance;
+}
+
+/* The mission in one line, right under the masthead: what Laurin is and why you click through */
+/* The intro runs across the front page grid: the sentence over the lead column, the link closing the row over Ultim'ora */
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-block: clamp(1rem, 2.5vw, 1.75rem) 0;
+  font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+  line-height: 1.5;
+}
+
+.intro > span {
+  text-wrap: pretty;
+}
+
+@media (min-width: 62rem) {
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 3.5vw, 3.5rem);
+  }
+
+  .intro__link {
+    justify-self: end;
+  }
+}
+
+.intro__link {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.intro[hidden] {
+  display: none;
+}
+
+.section-head__note {
+  flex-basis: 100%;
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.world__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.world__head .world__title {
+  margin: 0;
+}
+
+.pledges li > p {
+  margin: 0;
+}
+
+.pledge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.pledge__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #F3F0E8;
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--rosa);
+  cursor: pointer;
+}
+
+/* Arrow drawn as a line icon (lucide arrow-right), tinted by the text colour */
+.pledge__action::after {
+  content: "";
+  width: 1em;
+  height: 1em;
+  margin-left: 0.3em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pledge__action:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Legal pages: body text keeps a readable measure */
+.legal p,
+.legal li {
+  max-width: 68ch;
+}
+
+/* Ultim'ora: a long outlet name shortens instead of pushing the language tag onto its own line */
+.latest .meta {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.latest .meta__source {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.latest .meta__source .logo {
+  margin-right: 0.45rem;
+  vertical-align: middle;
+}
+
+/* Large text (200% zoom) and narrow phones: controls wrap instead of running off the screen */
+.language-switch,
+.masthead__tools,
+.topic__head {
+  flex-wrap: wrap;
+}
+
+/* On a phone the masthead scrolls away with the page: 120px of a 844px screen is too much to keep */
+@media (max-width: 40rem) {
+  .masthead {
+    position: relative;
+  }
+}
+
+/* Line icons (lucide) next to labels, drawn in the colour of their text */
+.icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.125em;
+}
+
+/* Ultim'ora shows the same time format as the rest of the page ("17 min fa"): a wider time column */
+.latest__item {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+
+.latest__item--photo {
+  grid-template-columns: 5rem minmax(0, 1fr) 5.5rem;
+}
+
+.latest__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.latest .meta__source .logo {
+  display: inline-block;
+}
+
+/* Ultim'ora: the language is a coloured dot and its code, so the outlet name fits whole */
+.latest .lang-tag {
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.6875rem;
+}
+
+.latest .lang-tag::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+
+.latest .lang-tag--it::before { background: var(--it); }
+.latest .lang-tag--de::before { background: var(--de); }
+.latest .lang-tag--lld::before { background: var(--lld); }
+
+.latest .meta {
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+}
+
+.latest .meta__source {
+  display: inline-flex;
+  overflow: visible;
+  white-space: normal;
+}
+
+/* Newsroom cards are white sheets pinned to the dark board: the outlet's own logo leads */
+.newsroom {
+  align-content: start;
+  border-color: #111110;
+  background: #FFFFFF;
+  color: #111110;
+  transition: transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
+}
+
+.newsroom:hover {
+  border-color: #111110;
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--rosa);
+}
+
+.newsroom__meta {
+  color: #5C5A52;
+}
+
+.newsroom__actions {
+  align-items: center;
+}
+
+.newsroom__about {
+  margin: 0.6rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: #2E2D29;
+  text-wrap: pretty;
+}
+
+.newsroom__visit {
+  background: #111110;
+  border-color: #111110;
+  color: #FFFFFF;
+}
+
+.newsroom__visit:hover {
+  background: var(--rosa);
+  border-color: #111110;
+  color: #111110;
+}
+
+.newsroom__only {
+  border-color: #D6D2C6;
+  color: #111110;
+}
+
+.newsroom__only:hover {
+  border-color: #111110;
+}
+
+.newsroom__badge--logo {
+  border: 1.5px solid #E4E0D6;
+}
+
+.newsroom--wordmark {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.newsroom--wordmark .newsroom__badge {
+  display: none;
+}
+
+/* The logo sits on the sheet itself, above a hairline */
+.newsroom__plate {
+  display: flex;
+  align-items: center;
+  height: 4.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1.5px solid #ECE8DE;
+}
+
+/* One optical size: wide wordmarks stop at 70% of the width, tall ones at 40px */
+.newsroom__plate img {
+  display: block;
+  max-width: 70%;
+  max-height: 2.5rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.newsroom__plate--square img {
+  max-height: 3.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newsroom:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Come funziona ----------
+   The behind-the-scenes page: same paper, ink and pop shadows as the front page. */
+
+.how-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.how-back:active {
+  transform: scale(0.97);
+}
+
+.how-kicker {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.how-hero {
+  padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(3rem, 6vw, 4.5rem);
+  border-bottom: var(--stroke) solid var(--line-strong);
+}
+
+.how-hero__title {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+}
+
+.how-hero__lead {
+  margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+  max-width: 60ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.how-section {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  border-bottom: var(--stroke) solid var(--line-strong);
+}
+
+.how-section[hidden] {
+  display: none;
+}
+
+.how-section__head {
+  max-width: 62ch;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.how-section__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.how-section__lead {
+  margin: 1rem 0 0;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* Pipeline: five cards on one line, a signal running along the wire that joins them */
+
+.pipeline {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 62rem) {
+  .pipeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .pipeline::before {
+    content: "";
+    position: absolute;
+    top: 2.25rem;
+    left: 2rem;
+    right: 2rem;
+    height: var(--stroke);
+    background: var(--line-strong);
+  }
+
+  .pipeline::after {
+    content: "";
+    position: absolute;
+    top: calc(2.25rem - 5px);
+    left: 2rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--rosa);
+    box-shadow: 0 0 0 3px var(--paper);
+    opacity: 0;
+  }
+
+  .pipeline.is-visible::after {
+    animation: pipeline-signal 5s var(--ease-in-out) 1.2s infinite;
+  }
+}
+
+@keyframes pipeline-signal {
+  0% { left: 2rem; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: calc(100% - 2rem - 12px); opacity: 0; }
+}
+
+.pipeline__step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+  box-shadow: var(--pop) var(--pop) 0 var(--line-strong);
+}
+
+.pipeline.is-visible .pipeline__step {
+  animation: pipeline-in var(--dur-enter) var(--ease-out) both;
+  animation-delay: calc(var(--step) * 110ms);
+}
+
+@keyframes pipeline-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pipeline:not(.is-visible) .pipeline__step {
+  opacity: 0;
+}
+
+.pipeline__step:nth-child(1) { box-shadow: var(--pop) var(--pop) 0 var(--it); }
+.pipeline__step:nth-child(2) { box-shadow: var(--pop) var(--pop) 0 var(--de); }
+.pipeline__step:nth-child(3) { box-shadow: var(--pop) var(--pop) 0 var(--lld); }
+.pipeline__step:nth-child(4) { box-shadow: var(--pop) var(--pop) 0 var(--lime); }
+.pipeline__step:nth-child(5) { box-shadow: var(--pop) var(--pop) 0 var(--rosa); }
+
+.pipeline__index {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.pipeline__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+
+.pipeline__text {
+  flex-grow: 1;
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.pipeline__metric {
+  margin: 0;
+  padding-top: 0.875rem;
+  border-top: 1.5px dashed var(--line-control);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.pipeline__metric strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pulse chart. Series colours checked with the dataviz validator: the language sun darkens to #B88300 for marks */
+
+.pulse {
+  --chart-it: #FF5B3A;
+  --chart-de: #3D7BFF;
+  --chart-lld: #B88300;
+  position: relative;
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+}
+
+.pulse__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1rem;
+  font-size: 0.8125rem;
+}
+
+.pulse__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pulse__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.pulse__swatch--it, .pulse__segment--it { background: var(--chart-it); fill: var(--chart-it); }
+.pulse__swatch--de, .pulse__segment--de { background: var(--chart-de); fill: var(--chart-de); }
+.pulse__swatch--lld, .pulse__segment--lld { background: var(--chart-lld); fill: var(--chart-lld); }
+
+.pulse__plot {
+  position: relative;
+}
+
+.pulse__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pulse__grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.pulse__grid text,
+.pulse__axis {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+.pulse__baseline {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.pulse__peak {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.pulse__hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.pulse__column {
+  transition: opacity var(--dur-hover) var(--ease-out);
+}
+
+
+.pulse__column.is-dimmed {
+  opacity: 0.35;
+}
+
+/* Each column rises whole from the baseline: its hit area spans the plot, so its box ends on the axis */
+.pulse__column {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.pulse:not(.is-visible) .pulse__column {
+  transform: scaleY(0);
+}
+
+.pulse.is-visible .pulse__column {
+  animation: pulse-rise 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 28ms);
+}
+
+@keyframes pulse-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.pulse__tooltip {
+  position: absolute;
+  top: 3.5rem;
+  z-index: 2;
+  min-width: 11rem;
+  padding: 0.75rem 0.875rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  box-shadow: 4px 4px 0 var(--line-strong);
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-size: 0.8125rem;
+}
+
+.pulse__tooltip[hidden] {
+  display: none;
+}
+
+.pulse__tooltip p {
+  margin: 0;
+}
+
+.pulse__tooltip-title {
+  margin-bottom: 0.5rem !important;
+  font-weight: 700;
+}
+
+.pulse__tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 1.7;
+}
+
+.pulse__tooltip-row strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse__tooltip-total {
+  margin-top: 0.375rem !important;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.pulse__table {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+}
+
+.pulse__table summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pulse__table-scroll {
+  max-height: 18rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+}
+
+.pulse__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse__table :is(th, td) {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.pulse__table :is(th:first-child) {
+  text-align: left;
+}
+
+/* Machine room: one tile per feed with its heartbeat */
+
+.how-machine {
+  background: var(--band);
+  color: #F3F0E8;
+}
+
+.how-machine .how-kicker,
+.how-machine .how-section__lead {
+  color: #BDB9AE;
+}
+
+.machine {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.machine__feed {
+  padding: 0.875rem 1rem;
+  border: 1.5px solid #3A3833;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.03);
+}
+
+.machine__feed p {
+  margin: 0;
+}
+
+.machine__name {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.machine__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.375rem !important;
+  font-size: 0.75rem;
+  color: #BDB9AE;
+}
+
+.machine__meta .lang-tag {
+  color: #111110;
+}
+
+.machine__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.75rem !important;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: #BDB9AE;
+}
+
+.machine__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.machine__state {
+  color: #F3F0E8;
+}
+
+.machine__feed.is-failing {
+  border-color: var(--it);
+}
+
+.machine__feed.is-failing .machine__dot {
+  background: var(--it);
+  animation: none;
+}
+
+/* Care: the invisible details */
+
+.care {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.care__item {
+  padding-top: 1rem;
+  border-top: var(--stroke) solid var(--line-strong);
+}
+
+.care__item h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3125rem;
+  letter-spacing: -0.03em;
+}
+
+.care__item p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack li {
+  padding: 0.375rem 0.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* Signature */
+
+.how-signature {
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7rem);
+  background: #111110;
+  color: #F3F0E8;
+}
+
+
+.how-signature__inner {
+  display: grid;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  align-items: end;
+}
+
+@media (min-width: 62rem) {
+  .how-signature__inner {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+.how-signature__line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.how-signature__who p {
+  margin: 0 0 1.25rem;
+  color: #CFCBC0;
+}
+
+.how-signature__who strong {
+  color: #F3F0E8;
+}
+
+.how-signature__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.how-signature .link {
+  color: #F3F0E8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline.is-visible::after {
+    animation: none;
+  }
+
+  .pipeline.is-visible .pipeline__step,
+  .pulse.is-visible .pulse__column {
+    animation: none;
+  }
+}
+
+/* ---------- Il Catinaccio sotto la testata ----------
+   The masthead's paper fades into the live sky down to the ridge line; one sentence beneath.
+   The sky is the only colour; the sentence and the link stay in the page's inks. */
+
+.panorama {
+  color: var(--ink);
+}
+
+.panorama:empty {
+  display: none;
+}
+
+/* While the sky is in view the masthead is the top of that sky: one piece from the controls down to the ridge.
+   As soon as the page moves it goes back to paper with its rule, so no band of sky rides over the news. */
+.masthead:has(+ .panorama) {
+  transition: background-color 300ms var(--ease-out);
+}
+
+.masthead:has(+ .panorama):not(.is-scrolled) {
+  border-bottom-color: transparent;
+  /* Solid sky here: a backdrop blur would pull the page below into the masthead's edge */
+  background: var(--sky-zenith);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* On the sky the masthead takes its rings and its active pill from the sky's own ink */
+.masthead:has(+ .panorama):not(.is-scrolled) :focus-visible {
+  outline-color: var(--sky-ink-bar, var(--de));
+}
+
+/* On a dark sky the idle controls go hollow, so the selected one is the only filled shape */
+:root[data-sky="dark"] .masthead:has(+ .panorama):not(.is-scrolled) .language-switch__option[aria-pressed="false"],
+:root[data-sky="dark"] .masthead:has(+ .panorama):not(.is-scrolled) .theme-toggle:not(:hover) {
+  border-color: rgb(243 240 232 / 0.7);
+  background: transparent;
+  color: #F3F0E8;
+}
+
+:root[data-sky="dark"] .masthead:has(+ .panorama):not(.is-scrolled) .language-switch__option[data-lang=""][aria-pressed="true"] {
+  border-color: #F3F0E8;
+  background: #F3F0E8;
+  color: #111110;
+  box-shadow: 3px 3px 0 rgb(243 240 232 / 0.35);
+}
+
+/* The sky's colours come from the clock, through panorama.js */
+@property --sky-high {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6F9BDB;
+}
+
+@property --sky-zenith {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5D9BE6;
+}
+
+@property --sky-horizon {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFD9A8;
+}
+
+.panorama__scene {
+  position: relative;
+  height: clamp(208px, 19vw, 300px);
+  margin-top: -1px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky-zenith) 0%, var(--sky-high) 40%, var(--sky-horizon) 86%);
+  transition: --sky-zenith 1200ms var(--ease-out), --sky-high 1200ms var(--ease-out), --sky-horizon 1200ms var(--ease-out);
+}
+
+.panorama__layer {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: block;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1440 / 280;
+  overflow: visible;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.panorama__far {
+  transition: fill 1200ms var(--ease-out);
+}
+
+.panorama__stars {
+  fill: #FFFFFF;
+  transition: opacity 1200ms var(--ease-out);
+}
+
+/* Laurin's name in the sky, the Rosengarten in front of it */
+.panorama__title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: clamp(22px, 3.6vw, 52px);
+  pointer-events: none;
+}
+
+.panorama__date {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--sky-ink-date, var(--ink));
+}
+
+.panorama__name {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin: 0;
+  font-family: var(--font-wordmark);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 6.6vw, 6.75rem);
+  letter-spacing: -0.025em;
+  line-height: 0.8;
+  color: var(--sky-ink, var(--ink));
+}
+
+/* While the big name is in view, the masthead leaves its own out (still there for screen readers and the keyboard);
+   it comes back once the big one has slid under the bar */
+.masthead:has(+ .panorama .panorama__name) .wordmark {
+  transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+}
+
+.masthead:has(+ .panorama .panorama__name):not(.is-past-title) .wordmark:not(:focus-visible) {
+  opacity: 0;
+  transform: translateY(0.25em);
+  pointer-events: none;
+}
+
+@media (min-width: 40.0625rem) {
+  .panorama__scene {
+    --ridge-shift: 260px;
+  }
+}
+
+@media (max-width: 40rem) {
+  .panorama__scene {
+    height: 200px;
+    /* A phone shows only the middle of the frame: shift the real skyline so that stretch is the Rosengarten */
+    --ridge-shift: 290px;
+  }
+
+  .panorama__title {
+    padding-top: 32px;
+  }
+
+  .panorama__name {
+    font-size: 3.5rem;
+  }
+
+  /* On a phone the masthead does not stick: the name lives in the sky, the bar keeps only the controls */
+  .masthead:has(+ .panorama .panorama__name) .masthead__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The ridge sits low in the frame; on wider screens it slides right, so the name stands over its gentle western end
+   and only one shoulder of rock cuts into the letters, while the three Vajolet needles keep the open sky */
+.panorama__ridge {
+  transform: translate(var(--ridge-shift, 0px), 96px);
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.panorama__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 12px;
+}
+
+/* Weather and the way to the making-of share the right side; on a phone they take their own row */
+.panorama__aside {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+
+.panorama__weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.panorama__weather[hidden] {
+  display: none;
+}
+
+.panorama__weather .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-soft);
+}
+
+.panorama__temperature {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panorama__max {
+  font-weight: 700;
+}
+
+.panorama__min {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 40rem) {
+  .panorama__aside {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px 20px;
+  }
+
+  /* Weather on its own line, the two page links together below it: nothing runs off a phone screen */
+  .panorama__weather {
+    flex-basis: 100%;
+  }
+}
+
+.panorama__how {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.panorama__how .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panorama__how:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+
+  .panorama__weather:hover .panorama__city {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+
+  .panorama__how:hover .icon {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panorama__scene,
+  .panorama__far,
+  .panorama__stars {
+    transition: none;
+  }
+}
+
+/* Signature call to action on the "Come funziona" page */
+.how-signature__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #F3F0E8;
+  color: #111110;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: background-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+
+.how-signature__cta .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.how-signature__cta:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .how-signature__cta:hover {
+    background: #FFFFFF;
+  }
+}
+
+/* ---------- Oggi in Alto Adige ----------
+   Weather and roads as a quiet service band between the front page and the topics:
+   hairlines and ink, no cards, so the news stays the loudest thing on the page. */
+
+.today {
+  /* The strip's weather links here: land below the sticky masthead, not under it */
+  scroll-margin-top: 96px;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  border-top: var(--stroke) solid var(--ink);
+}
+
+.today[hidden],
+.today__column[hidden] {
+  display: none;
+}
+
+.today__grid {
+  display: grid;
+  gap: 40px clamp(32px, 5vw, 72px);
+}
+
+@media (min-width: 62rem) {
+  .today__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.today__label {
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.today__headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.today__summary {
+  margin: 8px 0 0;
+  max-width: 52ch;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* The enrosadira line, moved here from under the mountains: it belongs with the day's weather */
+.today__sun {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.today__sun .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.today__sun:has(span:empty) {
+  display: none;
+}
+
+.today__cities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today__city {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-areas:
+    "icon name"
+    ". temp";
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.today__city .icon {
+  grid-area: icon;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+  color: var(--ink-soft);
+}
+
+.today__city-name {
+  grid-area: name;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today__temperature {
+  grid-area: temp;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.today__max {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.today__min {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.today__notices {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .today__notices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+}
+
+.today__notice {
+  padding-block: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.today__notice-meta {
+  margin: 0;
+}
+
+.today__notice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}
+
+.today__kind {
+  color: var(--ink);
+}
+
+.today__place {
+  margin: 4px 0 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.today__text {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.today__source {
+  margin: 20px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.today__source .link {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- Il battito: the data desk ----------
+   Figures, a week of hours, who publishes and what about. Ink and hairlines only:
+   on this site colour means language, and these figures are about something else. */
+
+.desk-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 40%), 1fr));
+  gap: 24px 32px;
+  margin: 0 0 48px;
+  padding-block: 24px;
+  border-block: 1px solid var(--line);
+}
+
+.desk-figures[hidden],
+.desk[hidden] {
+  display: none;
+}
+
+.desk-figures__item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.desk-figures dd {
+  margin: 0;
+}
+
+.desk-figures__label {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.desk-figures__value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-figures__note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.desk__title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.375rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.desk__note {
+  margin: -4px 0 16px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.desk {
+  display: grid;
+  gap: 56px;
+  margin-top: 56px;
+}
+
+/* Wide tables and the heatmap scroll inside their block instead of widening the page */
+.desk > *,
+.desk__trio > * {
+  min-width: 0;
+}
+
+/* The week: seven rows of 24 hours, five steps of ink */
+
+.heatmap {
+  overflow-x: auto;
+}
+
+.heatmap__grid,
+.heatmap__axis {
+  min-width: 36rem;
+}
+
+.heatmap__row,
+.heatmap__axis {
+  display: grid;
+  grid-template-columns: 4.5rem repeat(24, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.heatmap__row + .heatmap__row {
+  margin-top: 3px;
+}
+
+.heatmap__day {
+  align-self: center;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.heatmap__row:last-child .heatmap__day {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.heatmap__cell {
+  aspect-ratio: 1.6;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.heatmap__cell[data-level="1"] { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.heatmap__cell[data-level="2"] { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.heatmap__cell[data-level="3"] { background: color-mix(in srgb, var(--ink) 48%, transparent); }
+.heatmap__cell[data-level="4"] { background: color-mix(in srgb, var(--ink) 68%, transparent); }
+.heatmap__cell[data-level="5"] { background: var(--ink); }
+
+/* Hours of today still to come: an outline, so they never read as hours without news */
+.heatmap__cell[data-level="later"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.heatmap__grid .heatmap__cell:hover {
+  outline: 2px solid var(--rosa);
+  outline-offset: 1px;
+}
+
+.heatmap__axis {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}
+
+.heatmap__scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.heatmap__scale .heatmap__cell {
+  width: 16px;
+  aspect-ratio: 1;
+}
+
+.heatmap__scale span:first-child { margin-right: 4px; }
+.heatmap__scale span:last-child { margin-left: 4px; }
+
+/* Who publishes: a plain table, with a thin bar under the weekly count */
+
+.desk-table__scroll {
+  overflow-x: auto;
+}
+
+.desk-table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-table th,
+.desk-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.desk-table th:first-child {
+  padding-left: 0;
+}
+
+.desk-table td:last-child,
+.desk-table th:last-child {
+  padding-right: 0;
+}
+
+.desk-table thead th {
+  border-bottom: var(--stroke) solid var(--line-strong);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.desk-table .is-number {
+  text-align: right;
+}
+
+.desk-table__name {
+  font-weight: 600;
+}
+
+.desk-table__name .lang-tag {
+  margin-left: 8px;
+  padding: 0 6px;
+  font-size: 0.625rem;
+  vertical-align: 1px;
+}
+
+.desk-table__week {
+  width: 34%;
+}
+
+.desk-table__week-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.desk-table__week .desk-bar {
+  flex: 1;
+}
+
+.desk-table__week-inner > span:last-child {
+  min-width: 3.5ch;
+}
+
+.desk-table__lag {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.desk-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.desk-bar::before {
+  content: "";
+  display: block;
+  width: calc(var(--share, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+}
+
+/* Topics, places, words */
+
+.desk__trio {
+  display: grid;
+  gap: 48px;
+}
+
+@media (min-width: 62rem) {
+  .desk__trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+
+.desk-rank {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-rank__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  font-size: 0.875rem;
+}
+
+.desk-rank__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-rank__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.desk-rank__item .desk-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+}
+
+/* Stories without a topic are what is left over, not a topic: same figure, softer ink */
+.desk-rank__item.is-remainder {
+  color: var(--ink-soft);
+}
+
+.desk-rank__item.is-remainder .desk-bar::before {
+  background: var(--ink-soft);
+  opacity: 0.5;
+}
+
+.desk-words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.desk-words__language {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.desk-words__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-words__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+  font-size: 0.875rem;
+}
+
+.desk-words__word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-words__count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk__method {
+  max-width: 72ch;
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.desk__method .link {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- The Rosengarten's edge ----------
+   Every dark band rises out of the page as the Catinaccio's ridge, outlined by the enrosadira:
+   the same silhouette as the strip under the masthead, so the page ends where it began. */
+
+:root {
+  /* The small crest (bands, footer, photo placeholders, 404): the measured Rosengarten + Latemar skyline
+     (azimuth 89-134 deg from Bolzano), redrawn for a 60px strip. The broad shape is kept, each peak and saddle is
+     amplified 2.5x against a 6 deg moving average, then the line is reduced to its key vertices: angular and
+     readable at this size, with every summit at its real position. The home panorama uses the full skyline (RIDGE).
+     The first vertex is eased in at valley height: the cut at the motif's edge is not a summit. */
+  --ridge-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L0 49 L56 51.1 L137.6 4.8 L200 50.4 L228.8 37.1 L243.2 20 L267.2 37 L276.8 32.3 L291.2 38.7 L305.6 32.1 L320 37.9 L344 30.8 L353.6 32.9 L368 45.8 L382.4 39.6 L392 46.8 L406.4 44.5 L435.2 6.6 L444.8 2 L464 8.8 L497.6 49.2 L512 53.4 L560 40.1 L579.2 41.5 L593.6 27.1 L622.4 14.6 L641.6 25.6 L651.2 38.6 L660.8 34.6 L694.4 36 L708.8 51 L723.2 58 L756.8 33.8 L780.8 28.8 L804.8 36.4 L838.4 32.1 L872 38.4 L891.2 36.7 L915.2 47.1 L944 35.5 L963.2 49.3 L972.8 50.8 L1073.6 39.2 L1116.8 57.2 L1126.4 53.4 L1145.6 31.7 L1160 27.8 L1169.6 30.4 L1188.8 20.4 L1208 41.8 L1217.6 26.6 L1241.6 21.9 L1256 25.1 L1270.4 38.2 L1308.8 29 L1352 42.5 L1380.8 18.7 L1409.6 39.5 L1419.2 36.8 L1438.4 41.6 L1440 60 Z'/%3E%3C/svg%3E");
+  --ridge-height: clamp(28px, 4vw, 56px);
+}
+
+.newsrooms,
+.how-signature,
+.site-footer {
+  position: relative;
+  margin-top: var(--ridge-height);
+}
+
+.newsrooms::before,
+.newsrooms::after,
+.how-signature::before,
+.how-signature::after,
+.site-footer::before,
+.site-footer::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--ridge-height);
+  pointer-events: none;
+  /* Never narrower than 960px: on a phone the crest is cropped around the Rosengarten, not squashed */
+  -webkit-mask: var(--ridge-edge) 10% 100% / max(100%, 960px) 100% no-repeat;
+  mask: var(--ridge-edge) 10% 100% / max(100%, 960px) 100% no-repeat;
+}
+
+/* The glow: the light of the enrosadira along the crest, gold on the left to rose on the right */
+.newsrooms::before,
+.how-signature::before,
+.site-footer::before {
+  background: linear-gradient(90deg, #FFB800, #FF7A6B 50%, #FF5FA2);
+}
+
+/* The rock: the band's own colour, a few pixels lower, so only a thin line of light stays on the crest */
+.newsrooms::after,
+.how-signature::after,
+.site-footer::after {
+  background: inherit;
+  transform: translateY(4px);
+  height: calc(var(--ridge-height) + 1px);
+}
+
+/* The section before a dark band drops its rule: the ridge is the edge, a line would cut through its peaks */
+.how-section:has(+ .how-signature) {
+  border-bottom: 0;
+}
+
+/* On "Come funziona" the footer follows the dark signature band: one mountain is enough */
+main:has(> .how-signature:last-child) + .site-footer {
+  margin-top: 0;
+}
+
+main:has(> .how-signature:last-child) + .site-footer::before,
+main:has(> .how-signature:last-child) + .site-footer::after {
+  display: none;
+}
+
+/* While a photo loads, its frame is a blank postcard of the same ridge: no grey hole in the page */
+.lead__media,
+.second__media,
+.topic__media,
+.card:not(.card--list) .card__media {
+  position: relative;
+  isolation: isolate;
+}
+
+.lead__media::before,
+.second__media::before,
+.topic__media::before,
+.card:not(.card--list) .card__media::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 38%;
+  background: var(--ink);
+  opacity: 0.07;
+  -webkit-mask: var(--ridge-edge) bottom / 100% 100% no-repeat;
+  mask: var(--ridge-edge) bottom / 100% 100% no-repeat;
+}
+
+/* ---------- 404: the garden nobody can see ---------- */
+
+.lost {
+  max-width: 46rem;
+  padding-block: clamp(4rem, 10vw, 8rem) clamp(5rem, 12vw, 9rem);
+}
+
+.lost__kicker {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.lost__title {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lost__lead {
+  margin: 0 0 12px;
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.lost__lead--de {
+  color: var(--ink-soft);
+}
+
+.lost__actions {
+  margin: 32px 0 0;
+}
+
+.lost__home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.lost__home:active {
+  transform: scale(0.97);
+}
+
+/* The one hour the curse forgot: a small rose crest opens the line closing the page */
+.lost__twilight {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 48px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.lost__twilight::before {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 10px;
+  background: var(--rosa);
+  -webkit-mask: var(--ridge-edge) center / 100% 100% no-repeat;
+  mask: var(--ridge-edge) center / 100% 100% no-repeat;
+}
+
+/* ---------- Readability ----------
+   Running text never goes below 14px, mono labels never below 12px; notes stop at a comfortable measure;
+   small headlines get a lighter cut and natural spacing, multi-line headlines a little more air.
+   Large display type keeps its weight and tight tracking: that is where they belong. */
+
+.section-head__note,
+.today__source,
+.newsroom__meta,
+.site-footer__disclaimer,
+.topic__more,
+.day__date,
+.also__label,
+.also__link {
+  font-size: 0.875rem;
+}
+
+.section-head__note,
+.today__source,
+.site-footer__disclaimer {
+  max-width: 60ch;
+  line-height: 1.55;
+}
+
+.today__notice-meta,
+.latest .lang-tag,
+.machine__status {
+  font-size: 0.75rem;
+}
+
+/* Headlines up to 18px: 700 instead of 800 and no negative tracking, so letters don't clot at reading size */
+.latest__title,
+.card--list .card__title,
+.topic__row-title,
+.marquee__link,
+.newsroom__name {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.card__title,
+.second__title,
+.topic__headline {
+  line-height: 1.22;
+}
+
+.newsroom__name {
+  line-height: 1.25;
+}
+
+/* ---------- The masthead's top row on the home page ----------
+   One line: the date on the left, the controls on the right, both centred on the same axis.
+   The left slot holds the date at the top of the page and the small name once the big one has gone. */
+
+.masthead__date {
+  display: none;
+}
+
+@media (min-width: 40.0625rem) {
+  .masthead__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .masthead__title,
+  .masthead__date {
+    grid-area: 1 / 1;
+  }
+
+  .masthead__tools {
+    grid-area: 1 / 2;
+  }
+
+  .masthead__date {
+    display: block;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--sky-ink-bar, var(--ink));
+    transition: opacity var(--dur-hover) var(--ease-out);
+  }
+
+  .masthead.is-past-title .masthead__date {
+    opacity: 0;
+  }
+
+  /* The date has moved up to the masthead: the sky keeps only the name */
+  .panorama__date {
+    display: none;
+  }
+
+  .panorama__title {
+    /* Slightly higher in the sky: more air between the name and the crest below it */
+    padding-top: clamp(24px, 2.8vw, 40px);
+  }
+}
+
+/* Ultim'ora: time, then the photo, then the story; the photo opens the row instead of closing it */
+.latest__item--photo {
+  grid-template-columns: 5rem 5.5rem minmax(0, 1fr);
+}
+
+.latest__item--photo .latest__thumb {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.latest__item--photo .latest__body {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* The source filter shapes the whole page, so it sits right under the intro, before the front page.
+   Its own ink rule on top is the only line: no extra borders, so it reads as one strip with the intro */
+.filters--top {
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  padding-block: 0;
+}
+
+/* ---------- Front with no companion stories ----------
+   A narrow filter (one language, one outlet) can leave the lead alone. Rather than an empty column beside it,
+   the lead takes the whole width and turns sideways: photo on the left, the story centred beside it. */
+.seconds:empty {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .front__main:has(> .seconds:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .front__main:has(> .seconds:empty) > .lead:has(> .lead__media) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 2.5vw, 2.25rem);
+    align-content: center;
+  }
+
+  .front__main:has(> .seconds:empty) > .lead > .lead__media {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: center;
+  }
+
+  .front__main:has(> .seconds:empty) > .lead > :not(.lead__media) {
+    grid-column: 2;
+  }
+}
+
+/* Ultim'ora: an older story shows its date too ("4 dic, 10:35"); it breaks after the comma
+   instead of running under the photo */
+.latest__time {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Landing: the first news above the fold ----------
+   On a 1440 x 900 screen the front used to start at 830px, so the news only appeared after scrolling.
+   Nothing is removed: the intro becomes one compact line, the sources pack tighter and the front
+   page moves up. "Il motivo" now sits in the line under the mountains (panorama.js). */
+
+/* One line on desktop: the 2fr/1fr grid only existed to put "Il motivo" across from the sentence */
+.intro {
+  display: block;
+  margin-block: clamp(0.75rem, 1.5vw, 1rem) 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 62rem) {
+  .intro {
+    display: block;
+  }
+}
+
+.filters--top {
+  margin-top: clamp(0.75rem, 1.5vw, 1rem);
+}
+
+.filters--top .filters__head {
+  margin-bottom: 0.25rem;
+  padding-top: 0.6rem;
+}
+
+@media (min-width: 62rem) {
+  /* Tighter rows: four rows of pills cost about 30px less */
+  .filters--top .chips {
+    gap: 0.4rem;
+    padding-block: 0.35rem 0.5rem;
+  }
+
+  /* The list opens expanded and stays that way: a "show less" button would only take a row */
+  .filters--top .chips__more:not([hidden]) {
+    display: none;
+  }
+}
+
+.front {
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+}

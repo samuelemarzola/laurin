@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="it" class="is-first-load">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Laurin · Cosa succede attorno a te, dalle redazioni dell'Alto Adige</title>
+  <meta name="description" content="Le notizie di tutte le testate dell'Alto Adige in un'unica pagina, in italiano, tedesco e ladino, divise per tema. Ogni titolo porta all'articolo sul sito di chi l'ha scritto.">
+  <meta property="og:title" content="Laurin · Cosa succede attorno a te">
+  <meta property="og:site_name" content="Laurin">
+  <meta name="author" content="Samuele Marzola">
+  <meta property="og:description" content="Tutte le redazioni dell'Alto Adige in un'unica pagina, in italiano, tedesco e ladino. Leggi, informati, partecipa.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <!-- Fonts are served from this site: no visitor data reaches third parties -->
+  <link rel="preload" href="/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script>
+    // Applied before first paint so a saved theme never flashes the other one
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#feed" data-i18n="skipToFeed">Vai alle notizie</a>
+
+  <section class="marquee" id="marquee" aria-labelledby="marquee-title" hidden>
+    <h2 class="visually-hidden" id="marquee-title" data-i18n="marqueeTitle">Titoli in corsa</h2>
+    <button type="button" class="marquee__toggle" id="marquee-toggle" aria-pressed="false" aria-label="Ferma il nastro dei titoli" data-i18n-aria="marqueePause">
+      <svg class="marquee__icon marquee__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg>
+      <svg class="marquee__icon marquee__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
+    </button>
+    <div class="marquee__viewport">
+      <ul class="marquee__track" id="marquee-track"></ul>
+    </div>
+  </section>
+
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <h1 class="masthead__title">
+        <a class="wordmark" href="/" translate="no">
+          <span class="wordmark__name">laurin</span>
+        </a>
+      </h1>
+
+      <div class="masthead__tools">
+      <nav class="language-switch" aria-label="Lingua delle notizie" data-i18n-aria="languageFilter">
+        <button type="button" class="language-switch__option" data-lang="" aria-pressed="true" data-i18n="allLanguages">Tutte</button>
+        <button type="button" class="language-switch__option" data-lang="it" aria-pressed="false">
+          <span class="language-dot language-dot--it" aria-hidden="true"></span>IT<span class="visually-hidden" lang="it"> · Italiano</span>
+        </button>
+        <button type="button" class="language-switch__option" data-lang="de" aria-pressed="false">
+          <span class="language-dot language-dot--de" aria-hidden="true"></span>DE<span class="visually-hidden" lang="de"> · Deutsch</span>
+        </button>
+        <button type="button" class="language-switch__option" data-lang="lld" aria-pressed="false">
+          <span class="language-dot language-dot--lld" aria-hidden="true"></span>LLD<span class="visually-hidden" lang="lld"> · Ladin</span>
+        </button>
+      </nav>
+
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Passa al tema chiaro">
+        <svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+        </svg>
+      </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="panorama" id="panorama" aria-label="Il Catinaccio in questo momento" data-i18n-aria="panoramaLabel"></section>
+
+  <button type="button" class="fresh" id="fresh" hidden>
+    <span class="fresh__dot" aria-hidden="true"></span>
+    <span class="fresh__count"></span>
+    <span class="fresh__action" data-i18n="freshAction">Mostra</span>
+  </button>
+
+  <main id="feed" aria-busy="true">
+    <div class="skeleton wrap" id="feed-skeleton" aria-hidden="true">
+      <div class="skeleton__lead">
+        <div class="skeleton__block skeleton__media"></div>
+        <div class="skeleton__line skeleton__line--short"></div>
+        <div class="skeleton__line skeleton__line--title"></div>
+        <div class="skeleton__line skeleton__line--title skeleton__line--mid"></div>
+      </div>
+      <div class="skeleton__latest">
+        <div class="skeleton__line skeleton__line--label"></div>
+        <div class="skeleton__row"><div class="skeleton__line skeleton__line--short"></div><div class="skeleton__line"></div></div>
+        <div class="skeleton__row"><div class="skeleton__line skeleton__line--short"></div><div class="skeleton__line"></div></div>
+        <div class="skeleton__row"><div class="skeleton__line skeleton__line--short"></div><div class="skeleton__line"></div></div>
+        <div class="skeleton__row"><div class="skeleton__line skeleton__line--short"></div><div class="skeleton__line"></div></div>
+      </div>
+    </div>
+
+    <p class="intro wrap" id="intro">
+      <span data-i18n="introText">Le notizie di tutte le redazioni dell'Alto Adige, in un posto solo. Ogni titolo ti porta alla fonte: leggila lì, è così che il giornalismo locale vive.</span>
+    </p>
+
+    <section class="filters filters--top wrap" aria-labelledby="sources-title">
+      <div class="filters__head">
+        <h2 class="filters__title" id="sources-title"><span data-i18n="sources">Fonti</span> <span class="filters__count" id="sources-count"></span></h2>
+        <button type="button" class="text-button" id="sources-reset" data-i18n="showAllSources">Mostra tutte</button>
+      </div>
+      <ul class="chips" id="sources-list" data-collapsed="false"></ul>
+      <button type="button" class="text-button chips__more" id="sources-more" aria-controls="sources-list" aria-expanded="false" hidden></button>
+    </section>
+
+    <section class="front wrap" id="front" aria-labelledby="front-title" hidden>
+      <h2 class="visually-hidden" id="front-title" data-i18n="frontTitle">In apertura</h2>
+      <div class="front__main" data-enter>
+        <article class="lead" id="lead"></article>
+        <ul class="seconds" id="seconds"></ul>
+      </div>
+      <aside class="latest" aria-labelledby="latest-title" data-enter>
+        <h3 class="label" id="latest-title"><span class="label__mark" data-i18n="latest">Ultim'ora</span></h3>
+        <ul class="latest__list" id="latest-list"></ul>
+      </aside>
+    </section>
+
+    <section class="today wrap" id="today" aria-labelledby="today-title" hidden>
+      <div class="section-head">
+        <h2 class="section-head__title" id="today-title" data-i18n="todayTitle">Oggi in Alto Adige</h2>
+      </div>
+      <div class="today__grid">
+        <div class="today__column today__column--weather" id="today-weather" hidden></div>
+        <div class="today__column today__column--roads" id="today-traffic" hidden></div>
+      </div>
+    </section>
+
+    <section class="topics wrap" id="topics" aria-labelledby="topics-title" hidden>
+      <div class="section-head">
+        <h2 class="section-head__title" id="topics-title" data-i18n="topicsTitle">Attorno a te, tema per tema</h2>
+        <nav class="topic-nav" id="topic-nav" aria-label="Vai al tema" data-i18n-aria="topicsNav"></nav>
+        <p class="section-head__note" data-i18n="topicsNote">I temi sono assegnati in automatico dalla sezione della testata e dalle parole del titolo: ogni tanto una notizia può finire nel posto sbagliato.</p>
+      </div>
+      <div class="topics__grid" id="topics-grid"></div>
+      <div class="world" id="world" hidden>
+        <div class="world__head">
+          <h3 class="world__title" data-i18n="topic_mondo">Italia e mondo</h3>
+          <button type="button" class="topic__more" id="world-more"></button>
+        </div>
+        <ul class="world__list" id="world-list"></ul>
+      </div>
+    </section>
+
+    <section class="newsrooms" id="newsrooms" aria-labelledby="newsrooms-title">
+      <div class="wrap">
+        <div class="newsrooms__intro">
+          <h2 class="newsrooms__title" id="newsrooms-title" data-i18n="missionTitle">Dietro ogni titolo c'è qualcuno che è andato a vedere</h2>
+          <div class="newsrooms__text">
+            <p data-i18n="missionBody">Laurin mette in un unico posto il lavoro di tutte le redazioni dell'Alto Adige, perché chi ci vive, soprattutto chi è giovane, sappia cosa succede nella sua città, nella sua valle, nel suo comune. Nessuna notizia viene riscritta: ognuna si legge sul sito di chi l'ha scritta.</p>
+            <ul class="pledges">
+              <li>
+                <p><strong data-i18n="pledge1Title">Leggi alla fonte.</strong> <span data-i18n="pledge1Body">Ogni clic va alla testata: è così che il giornalismo locale resta in piedi.</span></p>
+                <a class="pledge__action" href="/redazioni.html" data-i18n="pledge1Action">Scopri le redazioni</a>
+              </li>
+              <li>
+                <p><strong data-i18n="pledge2Title">Allarga lo sguardo.</strong> <span data-i18n="pledge2Body">La stessa storia raccontata in italiano, tedesco e ladino, da redazioni diverse.</span></p>
+                <button type="button" class="pledge__action" id="pledge-language"></button>
+              </li>
+              <li>
+                <p><strong data-i18n="pledge3Title">Fai la tua parte.</strong> <span data-i18n="pledge3Body">Parlane con chi ti sta intorno e condividi quello che leggi: una comunità informata decide meglio.</span></p>
+                <span class="pledge__actions">
+                  <button type="button" class="pledge__action" id="pledge-share" data-i18n="shareSite">Condividi Laurin</button>
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="newsrooms__head">
+          <h3 class="newsrooms__subtitle" data-i18n="newsroomsTitle">Le redazioni che ti raccontano l'Alto Adige</h3>
+          <p class="newsrooms__count" id="newsrooms-count"></p>
+        </div>
+        <ul class="newsroom-grid" id="newsroom-grid" data-collapsed="true"></ul>
+        <div class="newsrooms__actions">
+          <button type="button" class="button button--quiet newsrooms__more" id="newsrooms-more" aria-controls="newsroom-grid" aria-expanded="false" hidden></button>
+          <a class="button button--quiet newsrooms__more newsrooms__all" href="/redazioni.html"><span data-i18n="newsroomsAll">Vedi l'elenco completo</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap stream-head" id="stream">
+      <h2 class="section-head__title" data-i18n="streamTitle">Tutto, minuto per minuto</h2>
+      <p class="stream-head__topic" id="stream-topic" hidden>
+        <span id="stream-topic-label"></span>
+        <button type="button" class="text-button" id="stream-topic-clear" data-i18n="clearTopic">Togli il filtro</button>
+      </p>
+    </div>
+
+    <div class="wrap feed">
+      <div id="feed-groups"></div>
+      <div class="feed__status" id="feed-status"></div>
+      <p class="visually-hidden" id="feed-announcer" role="status"></p>
+      <span id="new-tab-hint" hidden data-i18n="newTabHint">si apre sul sito della testata, in una nuova scheda</span>
+      <button type="button" class="button load-more" id="load-more" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span data-i18n="loadMore">Carica altre notizie</span>
+      </button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="site-footer__flags" aria-hidden="true"><span></span><span></span><span></span></p>
+      <p class="site-footer__statement" data-i18n="footerStatement">Informati. Fatti un'idea. Partecipa.</p>
+      <div class="site-footer__row">
+        <p data-i18n="footerAbout">Laurin è il re leggendario del Catinaccio: la sua maledizione dimenticò il tramonto, e da allora le Dolomiti si accendono di rosa. L'obiettivo è accendere la stessa luce sulle notizie di casa.</p>
+        <p>
+          <span data-i18n="footerPublishers">Sei una testata e vuoi segnalare qualcosa, o chiedere la rimozione di un contenuto?</span>
+          <a class="link" href="mailto:info@samuelemarzola.it?subject=Laurin" data-i18n="contactUs">Scrivi una mail</a>
+        </p>
+      </div>
+      <p class="site-footer__disclaimer" data-i18n="footerDisclaimer">Laurin è un aggregatore indipendente e non è una testata giornalistica: non produce né modifica notizie. Titoli, brevi estratti, immagini e marchi appartengono ai rispettivi editori e rimandano sempre all'articolo originale. I temi sono assegnati in automatico e possono contenere errori; per l'esattezza dei contenuti fa fede la fonte.</p>
+      <div class="site-footer__legal">
+        <nav class="site-footer__links" aria-label="Informazioni legali" data-i18n-aria="legalNav">
+          <a class="link" href="/privacy.html" data-i18n="privacyLink">Privacy policy</a>
+          <a class="link" href="/cookie.html" data-i18n="cookieLink">Cookie policy</a>
+          <a class="link" href="/redazioni.html" data-i18n="newsroomsLink">Tutte le redazioni</a>
+          <a class="link" href="/note-legali.html" data-i18n="legalLink">Note legali</a>
+        </nav>
+        <p class="site-footer__credits">
+          <span data-i18n="creditsBy">Progettato e sviluppato da</span>
+          <a class="link" href="https://samuelemarzola.it" target="_blank" rel="noopener" aria-describedby="new-tab-hint">Samuele Marzola</a> · <span data-i18n="creditsRole">Web Developer</span> ·
+          <a class="link" href="mailto:info@samuelemarzola.it">info@samuelemarzola.it</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <template id="card-template">
+    <li class="card">
+      <div class="card__media"></div>
+      <div class="card__body">
+        <p class="meta">
+          <span class="meta__source" translate="no"></span>
+          <span class="lang-tag"></span>
+          <time class="meta__time"></time>
+        </p>
+        <h3 class="card__title"><a class="card__link" target="_blank" rel="noopener" aria-describedby="new-tab-hint"></a></h3>
+        <p class="card__summary"></p>
+      </div>
+    </li>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

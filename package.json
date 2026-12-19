@@ -1,0 +1,43 @@
+{
+  "name": "news-aggregator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trilingual news aggregator for Alto Adige / Südtirol",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env src/cli/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env src/cli/seed.ts",
+    "feeds:check": "tsx --env-file-if-exists=.env src/cli/check-feeds.ts",
+    "feeds:fetch": "tsx --env-file-if-exists=.env src/cli/fetch-now.ts",
+    "images:backfill": "tsx --env-file-if-exists=.env src/cli/backfill-images.ts",
+    "topics:backfill": "tsx --env-file-if-exists=.env src/cli/backfill-topics.ts"
+  },
+  "dependencies": {
+    "@fastify/compress": "^8.3.1",
+    "@fastify/static": "^11.0.0",
+    "cheerio": "^1.2.0",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1",
+    "rss-parser": "^3.13.0",
+    "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

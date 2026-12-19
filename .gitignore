@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+*.log
+# Every env file holds secrets (database URL, cron secret); only the template is shared
+.env.*
+!.env.example
+.DS_Store

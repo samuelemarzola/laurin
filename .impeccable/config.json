@@ -1,0 +1,152 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "edge-flush-cards",
+        "value": "*",
+        "files": [
+          "http://localhost:3000/"
+        ],
+        "createdAt": "2026-11-28T15:04:54.879Z",
+        "reason": "Model decision, verified in browser at 390px: ul.chips is a horizontal scroll strip on mobile; the trailing chip is cut on purpose as a scroll affordance and faded with mask-image"
+      },
+      {
+        "rule": "hard-offset-shadow",
+        "value": "*",
+        "files": [
+          "http://localhost:3000/"
+        ],
+        "createdAt": "2026-11-28T15:50:11.106Z",
+        "reason": "User brief 2026-11-28: 'carattere pop, giovane, fresco, divertente, gen-z'. Committed neo-brutalist pop world: solid offset drops in the language colours on stickers, cards and buttons are the chosen depth system"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "http://localhost:3000/"
+        ],
+        "createdAt": "2026-11-28T15:54:31.662Z",
+        "reason": "User asked for a bolder pop/Gen-Z look ('più spinto', 2026-11-28). Headline ribbon is deliberate: pause button (WCAG 2.2.2), pauses on hover and keyboard focus, static and hand-scrollable under prefers-reduced-motion, duplicate copy aria-hidden"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "public/index.html"
+        ],
+        "createdAt": "2026-11-28T15:55:31.170Z",
+        "reason": "User asked for a bolder pop/Gen-Z look ('più spinto', 2026-11-28). Headline ribbon is deliberate: pause button (WCAG 2.2.2), pauses on hover and keyboard focus, static and hand-scrollable under prefers-reduced-motion, duplicate copy aria-hidden"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "public/privacy.html"
+        ],
+        "createdAt": "2026-12-05T09:11:01.601Z",
+        "reason": "Claude: legal page has no marquee element (grep count 0); finding comes from the shared styles.css"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "public/cookie.html"
+        ],
+        "createdAt": "2026-12-05T09:11:01.627Z",
+        "reason": "Claude: legal page has no marquee element (grep count 0); finding comes from the shared styles.css"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "public/note-legali.html"
+        ],
+        "createdAt": "2026-12-05T09:11:01.650Z",
+        "reason": "Claude: legal page has no marquee element (grep count 0); finding comes from the shared styles.css"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/index.html"
+        ],
+        "createdAt": "2026-12-05T09:31:57.415Z",
+        "reason": "Claude: verified in browser 2026-12-05 — .world has padding clamp(1.25rem,3vw,2rem) = 20-32px and .newsrooms is a full-bleed band whose .wrap content is inset by the page gutter; the static scan cannot resolve clamp()/gutter"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/privacy.html"
+        ],
+        "createdAt": "2026-12-06T07:45:50.963Z",
+        "reason": "Claude: .legal__de box has padding clamp(1.25rem,3vw,2rem), measured 20px at 390px in browser on 2026-12-05; static scan cannot resolve clamp()"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/cookie.html"
+        ],
+        "createdAt": "2026-12-06T07:45:50.988Z",
+        "reason": "Claude: .legal__de box has padding clamp(1.25rem,3vw,2rem), measured 20px at 390px in browser on 2026-12-05; static scan cannot resolve clamp()"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/note-legali.html"
+        ],
+        "createdAt": "2026-12-06T07:45:51.012Z",
+        "reason": "Claude: .legal__de box has padding clamp(1.25rem,3vw,2rem), measured 20px at 390px in browser on 2026-12-05; static scan cannot resolve clamp()"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "public/styles.css"
+        ],
+        "createdAt": "2026-12-06T07:49:26.603Z",
+        "reason": "Claude: .newsrooms::before is a full-width 10px alpenglow stripe across the top of the section (inset: 0 0 auto), not a side accent on a card; confirmed false positive in the 2026-12-05 audit and restored by user choice"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/come-funziona.html"
+        ],
+        "createdAt": "2026-12-06T08:55:41.120Z",
+        "reason": "Claude: .how-section children sit inside .wrap (inline gutter) with clamp(3.5rem,8vw,6.5rem) block padding; verified in screenshots"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "public/come-funziona.html"
+        ],
+        "createdAt": "2026-12-06T08:55:41.179Z",
+        "reason": "Claude: 0.98 is the display headline .how-signature__line, matching the site's display type (.newsrooms__title 0.95); body copy is 1.55-1.6"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "public/*.html"
+        ],
+        "createdAt": "2026-12-06T15:37:59.060Z",
+        "reason": "User confirmed the homepage headline ribbon must keep auto-scrolling (pause button, hover/focus pause, reduced-motion fallback); the shared stylesheet makes every page report it"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/redazioni.html"
+        ],
+        "createdAt": "2026-12-19T11:40:07.715Z",
+        "reason": "Claude: false positive, .newsrooms has padding-block clamp(3.5rem,7vw,6rem) in styles.css and its .wrap child adds padding-inline var(--gutter); same markup as the home block"
+      }
+    ]
+  }
+}

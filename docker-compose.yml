@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-news}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-news}
+      POSTGRES_DB: ${POSTGRES_DB:-news_aggregator}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    image: news-aggregator:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:-news}@db:5432/${POSTGRES_DB:-news_aggregator}
+      PORT: 3000
+      HOST: 0.0.0.0
+      RETENTION_DAYS: ${RETENTION_DAYS:-7}
+      SCHEDULER_TICK_CRON: ${SCHEDULER_TICK_CRON:-*/5 * * * *}
+      CLEANUP_CRON: ${CLEANUP_CRON:-0 3 * * *}
+      FETCH_TIMEOUT_MS: ${FETCH_TIMEOUT_MS:-15000}
+      USER_AGENT: ${USER_AGENT:-SuedtirolNewsAggregator/0.1 (+https://example.it/bot-info)}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+      CRON_SECRET: ${CRON_SECRET:-}
+      # Cookieless analytics (GoatCounter): the page loads the counter only when this is set
+      GOATCOUNTER_ENDPOINT: ${GOATCOUNTER_ENDPOINT:-}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

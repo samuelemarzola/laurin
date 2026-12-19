@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Come funziona · Laurin</title>
+  <meta name="description" content="Dietro le quinte di Laurin: come le notizie di tutte le redazioni dell'Alto Adige arrivano in un'unica pagina, con i numeri in diretta del sistema.">
+  <meta property="og:title" content="Come funziona Laurin">
+  <meta property="og:site_name" content="Laurin">
+  <meta name="author" content="Samuele Marzola">
+  <meta property="og:description" content="Redazioni, feed, lingue e temi: il percorso di una notizia dall'Alto Adige al tuo schermo, in diretta.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F0F0E" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="how">
+  <a class="skip-link" href="#main" data-i18n="skip">Vai al contenuto</a>
+
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <p class="masthead__title">
+        <a class="wordmark" href="/" translate="no">
+          <span class="wordmark__name">laurin</span>
+        </a>
+      </p>
+      <div class="masthead__tools">
+        <a class="how-back" href="/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span data-i18n="back">Torna alle notizie</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="how-hero">
+      <div class="wrap">
+        <h1 class="how-hero__title" data-i18n="title">Come funziona Laurin</h1>
+        <p class="how-hero__lead" data-i18n="lead">Ogni pochi minuti Laurin passa a trovare le redazioni dell'Alto Adige, raccoglie i titoli nuovi, li mette in ordine e te li porta in un'unica pagina. Questa pagina racconta come, con i numeri presi dal sistema in questo momento.</p>
+      </div>
+    </section>
+
+    <section class="how-section how-pipeline" aria-labelledby="pipeline-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="pipeline-title" data-i18n="pipelineTitle">Il viaggio di una notizia</h2>
+          <p class="how-section__lead" data-i18n="pipelineLead">Cinque passaggi, dalla redazione al tuo schermo. Nessuno di questi riscrive una riga: Laurin mette in ordine, non fa il giornalista.</p>
+        </div>
+        <ol class="pipeline" id="pipeline">
+          <li class="pipeline__step" style="--step: 0">
+            <span class="pipeline__index" aria-hidden="true">1</span>
+            <h3 class="pipeline__title" data-i18n="step1Title">Le redazioni</h3>
+            <p class="pipeline__text" data-i18n="step1Text">Quotidiani, portali, radio, TV e agenzie: chi racconta l'Alto Adige ogni giorno, in italiano, tedesco e ladino.</p>
+            <p class="pipeline__metric"><strong data-metric="newsrooms">–</strong> <span data-i18n="step1Metric">redazioni di</span> <strong data-metric="groups">–</strong> <span data-i18n="step1Metric2">gruppi editoriali</span></p>
+          </li>
+          <li class="pipeline__step" style="--step: 1">
+            <span class="pipeline__index" aria-hidden="true">2</span>
+            <h3 class="pipeline__title" data-i18n="step2Title">La raccolta</h3>
+            <p class="pipeline__text" data-i18n="step2Text">Ogni testata ha il suo ritmo: le agenzie ogni 15 minuti, i settimanali ogni due ore. Dove c'è un feed RSS lo legge, dove non c'è legge la pagina.</p>
+            <p class="pipeline__metric"><strong data-metric="rss">–</strong> <span data-i18n="step2Metric">feed RSS e</span> <strong data-metric="scraping">–</strong> <span data-i18n="step2Metric2">pagine lette direttamente</span></p>
+          </li>
+          <li class="pipeline__step" style="--step: 2">
+            <span class="pipeline__index" aria-hidden="true">3</span>
+            <h3 class="pipeline__title" data-i18n="step3Title">La pulizia</h3>
+            <p class="pipeline__text" data-i18n="step3Text">Ogni titolo diventa un'impronta SHA-256, così lo stesso articolo non entra due volte. Le fonti regionali passano da un filtro che tiene solo l'Alto Adige, e la lingua viene riconosciuta titolo per titolo.</p>
+            <p class="pipeline__metric"><strong data-metric="last24h">–</strong> <span data-i18n="step3Metric">notizie nelle ultime 24 ore</span></p>
+          </li>
+          <li class="pipeline__step" style="--step: 3">
+            <span class="pipeline__index" aria-hidden="true">4</span>
+            <h3 class="pipeline__title" data-i18n="step4Title">I temi</h3>
+            <p class="pipeline__text" data-i18n="step4Text">La sezione della testata, l'indirizzo e le parole del titolo, in italiano e in tedesco, decidono il tema. Quando più redazioni raccontano la stessa storia, i titoli vengono messi uno accanto all'altro.</p>
+            <p class="pipeline__metric"><strong>7</strong> <span data-i18n="step4Metric">temi, da Cronaca a Italia e mondo</span></p>
+          </li>
+          <li class="pipeline__step" style="--step: 4">
+            <span class="pipeline__index" aria-hidden="true">5</span>
+            <h3 class="pipeline__title" data-i18n="step5Title">Tu</h3>
+            <p class="pipeline__text" data-i18n="step5Text">Clicchi e leggi sul sito di chi ha scritto la notizia. Laurin tiene solo titolo, breve estratto e link, e dopo 7 giorni li cancella.</p>
+            <p class="pipeline__metric"><strong>1</strong> <span data-i18n="step5Metric">clic fino alla fonte</span></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="how-section how-pulse" id="desk" aria-labelledby="pulse-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="pulse-title" data-i18n="pulseTitle">Il battito dell'informazione locale</h2>
+          <p class="how-section__lead" id="pulse-lead" data-i18n="pulseLead">Per chi fa giornalismo in Alto Adige, e per i curiosi: quante notizie escono, quando, da quali redazioni, su cosa e dove. Contate da Laurin sugli articoli degli ultimi sette giorni.</p>
+        </div>
+
+        <dl class="desk-figures" id="desk-figures" data-desk hidden></dl>
+
+        <h3 class="desk__title" data-i18n="pulseChart">Le ultime 24 ore, per lingua</h3>
+        <figure class="pulse" id="pulse" aria-labelledby="pulse-title">
+          <div class="pulse__legend" id="pulse-legend"></div>
+          <div class="pulse__plot" id="pulse-plot"></div>
+          <div class="pulse__tooltip" id="pulse-tooltip" role="status" hidden></div>
+          <details class="pulse__table">
+            <summary data-i18n="pulseTable">Vedi i dati in tabella</summary>
+            <div class="pulse__table-scroll"><table id="pulse-table"></table></div>
+          </details>
+        </figure>
+
+        <div class="desk" data-desk hidden>
+          <section class="desk__block desk__week" aria-labelledby="week-title">
+            <h3 class="desk__title" id="week-title" data-desk-label="weekTitle">La settimana, ora per ora</h3>
+            <p class="desk__note" id="heatmap-peak"></p>
+            <div class="heatmap" id="heatmap"></div>
+          </section>
+
+          <section class="desk__block desk__sources" aria-labelledby="sources-title">
+            <h3 class="desk__title" id="sources-title" data-desk-label="sourcesTitle">Chi pubblica</h3>
+            <div class="desk-table__scroll"><table class="desk-table" id="desk-sources"></table></div>
+          </section>
+
+          <div class="desk__trio">
+            <section class="desk__block" aria-labelledby="topics-title">
+              <h3 class="desk__title" id="topics-title" data-desk-label="topicsTitle">Di cosa si parla oggi</h3>
+              <ol class="desk-rank" id="desk-topics"></ol>
+            </section>
+            <section class="desk__block" aria-labelledby="places-title">
+              <h3 class="desk__title" id="places-title" data-desk-label="placesTitle">Dove succede</h3>
+              <p class="desk__note" data-desk-label="placesNote">Comuni citati nei titoli, ultimi 7 giorni</p>
+              <ol class="desk-rank" id="desk-places"></ol>
+            </section>
+            <section class="desk__block" aria-labelledby="words-title">
+              <h3 class="desk__title" id="words-title" data-desk-label="wordsTitle">Le parole del giorno</h3>
+              <p class="desk__note" data-desk-label="wordsNote">Le più ricorrenti nei titoli delle ultime 24 ore</p>
+              <div class="desk-words" id="desk-words"></div>
+            </section>
+          </div>
+
+          <p class="desk__method" id="desk-method"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section how-machine" aria-labelledby="machine-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="machine-title" data-i18n="machineTitle">La sala macchine</h2>
+          <p class="how-section__lead" id="machine-lead"></p>
+        </div>
+        <ul class="machine" id="machine"></ul>
+      </div>
+    </section>
+
+    <section class="how-section how-care" aria-labelledby="care-title">
+      <div class="wrap">
+        <div class="how-section__head">
+          <h2 class="how-section__title" id="care-title" data-i18n="careTitle">I dettagli che non si vedono</h2>
+        </div>
+        <ul class="care">
+          <li class="care__item">
+            <h3 data-i18n="care1Title">Privacy per davvero</h3>
+            <p data-i18n="care1Text">Niente cookie di profilazione, niente pubblicità. Font e script sono serviti da Laurin stesso, le statistiche sono anonime e i log non salvano l'indirizzo IP di nessuno.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="care2Title">Tre lingue, un posto</h3>
+            <p data-i18n="care2Text">Italiano, tedesco e ladino convivono nella stessa pagina. L'interfaccia parla la lingua del tuo browser, le notizie restano nella loro.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="care3Title">Leggera</h3>
+            <p data-i18n="care3Text">Nessun framework nel browser: tutta l'interfaccia pesa meno di 50 KB compressi. Le immagini delle testate sono ridimensionate e convertite in WebP al volo.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="care4Title">Per tutti</h3>
+            <p data-i18n="care4Text">Si usa da tastiera, legge bene con lo screen reader, rispetta chi chiede meno animazioni e ha il tema chiaro e quello scuro.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="care5Title">Dalla parte delle redazioni</h3>
+            <p data-i18n="care5Text">Ogni titolo porta alla fonte e ogni clic viene contato per testata: il numero che dice quanto Laurin restituisce al giornalismo locale.</p>
+          </li>
+          <li class="care__item">
+            <h3 data-i18n="care6Title">Costruita per durare</h3>
+            <p data-i18n="care6Text">TypeScript, test automatici su raccolta, temi e pianificazione, e un sistema che si accorge da solo quando un feed smette di rispondere.</p>
+          </li>
+        </ul>
+        <ul class="stack" aria-label="Tecnologie" data-i18n-aria="stackLabel">
+          <li>Node.js 22</li><li>TypeScript</li><li>Fastify</li><li>PostgreSQL</li><li>Drizzle ORM</li><li>sharp</li><li>Vanilla JS</li><li>SVG</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="how-signature">
+      <div class="wrap how-signature__inner">
+        <p class="how-signature__line" data-i18n="signature">Laurin è un progetto indipendente, nato per dare più spazio all'informazione locale dell'Alto Adige.</p>
+        <div class="how-signature__who">
+          <p><span data-i18n="creditsBy">Progettato e sviluppato da</span> <strong>Samuele Marzola</strong>, Web Developer</p>
+          <p class="how-signature__actions">
+            <a class="how-signature__cta" href="https://samuelemarzola.it" target="_blank" rel="noopener"><span data-i18n="portfolio">Guarda gli altri lavori</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <a class="link how-signature__mail" href="mailto:info@samuelemarzola.it?subject=Laurin" data-i18n="talk">Hai un progetto? Scrivimi</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="site-footer__flags" aria-hidden="true"><span></span><span></span><span></span></p>
+      <p class="site-footer__statement" data-i18n="footerStatement">Informati. Fatti un'idea. Partecipa.</p>
+      <div class="site-footer__legal">
+        <nav class="site-footer__links" aria-label="Informazioni legali" data-i18n-aria="legalNav">
+          <a class="link" href="/privacy.html" data-i18n="privacyLink">Privacy policy</a>
+          <a class="link" href="/cookie.html" data-i18n="cookieLink">Cookie policy</a>
+          <a class="link" href="/note-legali.html" data-i18n="legalLink">Note legali</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/come-funziona.js"></script>
+</body>
+</html>
