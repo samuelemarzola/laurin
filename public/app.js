@@ -126,6 +126,7 @@ const translations = {
     installClose: "Non ora",
     installTextAndroid: "Aprila dalla schermata Home come un'app, anche senza rete.",
     installTextIos: "Tocca Condividi, poi «Aggiungi alla schermata Home».",
+    installTextInApp: "Per installarla, apri questa pagina in Safari dal menu ⋯ dell'app.",
     blockList: "In breve",
     alsoOn: "Anche su",
     blockRow: "Da vedere",
@@ -228,6 +229,7 @@ const translations = {
     installClose: "Nicht jetzt",
     installTextAndroid: "Öffne sie vom Startbildschirm wie eine App, auch ohne Netz.",
     installTextIos: "Tippe auf Teilen, dann auf „Zum Home-Bildschirm“.",
+    installTextInApp: "Zum Installieren öffne diese Seite über das ⋯-Menü der App in Safari.",
     blockList: "Kurz notiert",
     alsoOn: "Auch bei",
     blockRow: "Im Bild",
@@ -1497,6 +1499,16 @@ function isAppleMobile() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
+/**
+ * Browsers built into social apps (Instagram, Facebook, Messenger, LinkedIn, TikTok, Snapchat, Line)
+ * cannot add a page to the home screen: the reader has to open it in Safari first. They name
+ * themselves in the user agent. WhatsApp and Telegram usually open links in Apple's Safari view,
+ * whose user agent is Safari's own, so they cannot be told apart; that view has its own Safari button.
+ */
+function isInAppBrowser() {
+  return /FBAN|FBAV|FB_IAB|Instagram|Messenger|LinkedInApp|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent);
+}
+
 function wasInstallDismissed() {
   try {
     return localStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
@@ -1531,7 +1543,7 @@ function setUpInstallInvitation() {
   window.addEventListener("appinstalled", close);
 
   if (isAppleMobile()) {
-    showLater(text.installTextIos);
+    showLater(isInAppBrowser() ? text.installTextInApp : text.installTextIos);
     return;
   }
 
