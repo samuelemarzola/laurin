@@ -8,6 +8,7 @@
   "scope": "/",
   "id": "/",
   "display": "standalone",
+  "launch_handler": { "client_mode": "navigate-existing" },
   "background_color": "#F3F0E8",
   "theme_color": "#F3F0E8",
   "categories": ["news"],

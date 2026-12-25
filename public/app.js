@@ -3,7 +3,8 @@ import { mountRosengarten } from "./rosengarten.js";
 import { mountToday } from "./today.js";
 import { NEWSROOM_TEXT, createLogo, fillNewsroomCount, createNewsroom, initials, labelWithIcon, tagOutbound } from "./newsrooms.js";
 import { mountTranslator } from "./translate.js";
-import { PLACE_TEXT, fromPlace, loadPlaces, mountPlacePicker, placeFromPath, placeLink, primaryPlace } from "./places.js";
+import { connectPage, isRunningAsApp, isTouchApp, scrollToTop, syncTabs } from "./app-shell.js";
+import { PLACE_TEXT, fromPlace, loadPlaces, mountPlacePicker, placeFromPath, placeLink, primaryPlace, readSavedPlace } from "./places.js";
 
 const PAGE_SIZE = 30;
 const STORAGE_KEY = "news-filters";
@@ -548,6 +549,7 @@ function reloadFeed() {
   state.newestPublishedAt = null;
   elements.groups.replaceChildren();
   elements.fresh.hidden = true;
+  autoPagesLeft = AUTO_PAGES;
   shownIds.clear();
   return loadPage();
 }
@@ -1240,13 +1242,13 @@ function appendPlace(meta, article) {
 
 /** Place names arrive in parallel with the first page; a failure only means cards without a town. */
 const placesReady = loadPlaces().catch(() => null);
-let placeSectionMounted = false;
+/** Resolves once "Il tuo paese" is on the page; null until the home page mounts it. */
+let placeSectionReady = null;
 
 /** "Il tuo paese" on the home page: once, after the front page, so it can leave out what the front shows. */
 function mountPlaceSection() {
-  if (placeSectionMounted || state.place) return;
-  placeSectionMounted = true;
-  mountPlacePicker(elements.place, {
+  if (placeSectionReady || state.place) return;
+  placeSectionReady = mountPlacePicker(elements.place, {
     text,
     uiLanguage,
     renderStory: createSecond,
@@ -1490,10 +1492,6 @@ const INSTALL_DISMISSED_KEY = "install-dismissed";
 /** Seconds of reading before the card appears: it should not greet a reader who just arrived. */
 const INSTALL_DELAY_MS = 12_000;
 
-function isRunningAsApp() {
-  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-}
-
 /** iPhone and iPad (iPadOS reports itself as a Mac, but with touch). */
 function isAppleMobile() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -1603,12 +1601,14 @@ function openSearch() {
   elements.searchToggle.setAttribute("aria-expanded", "true");
   elements.searchInput.value = state.query;
   elements.searchInput.focus();
+  syncTabs();
 }
 
 function closeSearch() {
   elements.search.hidden = true;
   elements.searchToggle.setAttribute("aria-expanded", "false");
   elements.searchToggle.focus();
+  syncTabs();
 }
 
 async function runSearch(query) {
@@ -1690,8 +1690,74 @@ async function checkForFreshStories() {
 
 function showFreshStories() {
   elements.fresh.hidden = true;
-  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  scrollToTop();
   reloadFeed();
+}
+
+/* ---------- Installed app: tabs, refresh, endless stream (see app-shell.js) ---------- */
+
+/** Pages of the stream that load by themselves; after these the button returns, so the footer stays reachable. */
+const AUTO_PAGES = 3;
+/** How far below the screen the end of the stream may be when the next page starts loading. */
+const AUTO_LOAD_MARGIN = "900px";
+let autoPagesLeft = AUTO_PAGES;
+
+/** The home tab from the home page: back to the top; from a filtered or place page the link does the work. */
+function openNewsTab() {
+  if (state.query || state.topic || state.place) return false;
+  if (!elements.search.hidden) closeSearch();
+  scrollToTop();
+  return true;
+}
+
+/** The search field sits at the top of the page: go there first, so the keyboard does not cover a jump. */
+function openSearchTab() {
+  window.scrollTo(0, 0);
+  openSearch();
+  return true;
+}
+
+/** With a town chosen the tab opens the town's own page; without one, the picker on the home page. */
+function openPlaceTab() {
+  if (readSavedPlace() || elements.place.hidden) return false;
+  if (!elements.search.hidden) closeSearch();
+  elements.place.scrollIntoView({ block: "start" });
+  return true;
+}
+
+const TAB_OPENERS = { news: openNewsTab, search: openSearchTab, place: openPlaceTab };
+
+function connectAppShell() {
+  connectPage({
+    openTab: (id) => TAB_OPENERS[id]?.() ?? false,
+    refresh: reloadFeed,
+  });
+  if (isTouchApp) autoLoadStream();
+}
+
+/** An app's list goes on by itself: the next page loads before the reader reaches the end. */
+function autoLoadStream() {
+  const observer = new IntersectionObserver(async (entries) => {
+    if (!entries.at(-1).isIntersecting || elements.loadMore.disabled || autoPagesLeft === 0) return;
+    autoPagesLeft -= 1;
+    await loadPage();
+    // An observer only reports changes: watching again asks for the position after the new stories
+    observer.unobserve(elements.loadMore);
+    observer.observe(elements.loadMore);
+  }, { rootMargin: AUTO_LOAD_MARGIN });
+  observer.observe(elements.loadMore);
+}
+
+/**
+ * Addresses that open the home page on one of its parts: ?cerca=1 (the search, also the icon's shortcut)
+ * and ?paese=1 (the town picker). They are read before the address is rewritten with the filters.
+ */
+async function openLaunchTarget(params, firstPage) {
+  if (params.has("cerca") && !state.query) openSearch();
+  if (!params.has("paese")) return;
+  await firstPage;
+  await placeSectionReady;
+  openPlaceTab();
 }
 
 /* ---------- Formatting ---------- */
@@ -1849,6 +1915,7 @@ async function shareSite() {
 }
 
 function init() {
+  const launchParams = new URLSearchParams(location.search);
   applyTranslations();
   readSavedFilters();
   // A shared link wins over this browser's saved filters; otherwise the URL is aligned to them
@@ -1875,8 +1942,6 @@ function init() {
   elements.search.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeSearch();
   });
-  // The installed app's "Cerca" shortcut (manifest.webmanifest) opens the page with the search ready
-  if (new URLSearchParams(location.search).has("cerca") && !state.query) openSearch();
   if (state.query) {
     elements.search.hidden = false;
     elements.searchToggle.setAttribute("aria-expanded", "true");
@@ -1923,7 +1988,9 @@ function init() {
     uiLanguage,
   });
   loadAnalytics();
-  loadPage();
+  connectAppShell();
+  openLaunchTarget(launchParams, loadPage());
+  syncTabs();
 }
 
 init();
