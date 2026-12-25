@@ -33,6 +33,10 @@
     } catch (error) {}
   </script>
   <link rel="stylesheet" href="/styles.css">
+  <!-- Inline, not in styles.css: the browser looks for it before the stylesheet has arrived -->
+  <style>@media (display-mode: standalone) { @view-transition { navigation: auto; } }</style>
+  <!-- Render-blocking on purpose: in the installed app the tab bar must be there from the first paint -->
+  <script type="module" src="/app-shell.js" blocking="render"></script>
   <!-- Written here, not only by the server: the host may serve this file directly, bypassing Node -->
   <link rel="canonical" href="https://laurinbz.it/per-le-testate.html">
   <meta property="og:url" content="https://laurinbz.it/per-le-testate.html">

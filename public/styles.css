@@ -5700,6 +5700,17 @@ main:has(> .how-signature:last-child) + .site-footer::after {
 
 /* ---------- Search (masthead) ---------- */
 
+/* On the night sky the form's two actions take the light ink of the controls above them */
+:root[data-sky="dark"] .masthead:has(+ .panorama):not(.is-scrolled) .search .button {
+  border-color: var(--c-paper-fixed);
+  background: var(--c-paper-fixed);
+  color: var(--c-ink-fixed);
+}
+
+:root[data-sky="dark"] .masthead:has(+ .panorama):not(.is-scrolled) .search .text-button {
+  color: var(--c-paper-fixed);
+}
+
 .search {
   display: flex;
   flex-wrap: wrap;
@@ -6112,6 +6123,14 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   }
 }
 
+/* On a phone the home page's masthead is not sticky but relative, where `top` would push it down and open
+   a gap under the headline ribbon */
+@media (display-mode: standalone) and (max-width: 40rem) {
+  .masthead:has(+ .panorama) {
+    top: 0;
+  }
+}
+
 /* ---------- Easter egg: King Laurin's rose garden (rosengarten.js) ----------
    For a few seconds the panorama shows the enrosadira: a dusk sky, the far range lit pink and the
    Rosengarten itself blooming rose, with petals falling and the legend in a card over the sky. */
@@ -6217,4 +6236,231 @@ main:has(> .how-signature:last-child) + .site-footer::after {
 
   .rosengarten strong { font-size: 0.95rem; margin-bottom: 0.15rem; }
   .rosengarten p { font-size: 0.875rem; line-height: 1.35; }
+}
+
+/* ---------- App shell (app-shell.js) ----------
+   Only for Laurin opened from the home screen of a phone or tablet: app-shell.js puts `is-app` on <html>
+   there and nowhere else, so none of this reaches the site in a browser tab. */
+
+.is-app {
+  --tab-bar-row: 3.5rem;
+  --tab-bar-offline: 0rem;
+  /* What the bar covers at the bottom of the screen: everything pinned down there sits above it */
+  --tab-bar-height: calc(var(--tab-bar-row) + var(--tab-bar-offline) + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: var(--tab-bar-height);
+  /* Turns off Android's own pull to refresh, which reloads the whole page, in favour of ours.
+     "contain" and not "none": iPhone keeps its elastic bounce. */
+  overscroll-behavior-y: contain;
+}
+
+.is-app.is-offline {
+  --tab-bar-offline: 1.75rem;
+}
+
+.tab-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 32;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.5rem, env(safe-area-inset-left));
+  border-top: var(--stroke) solid var(--line-strong);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  /* Its own layer in page transitions: the pages move, the bar stays */
+  view-transition-name: tab-bar;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tab-bar__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  height: var(--tab-bar-row);
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.tab-bar__icon {
+  box-sizing: content-box;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0.125rem 0.875rem;
+  border-radius: 999px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
+}
+
+.tab-bar__tab[aria-current] {
+  color: var(--ink);
+}
+
+.tab-bar__tab[aria-current] .tab-bar__icon {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.tab-bar__tab:active .tab-bar__icon {
+  transform: scale(0.9);
+}
+
+.tab-bar__tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab-bar__offline {
+  grid-column: 1 / -1;
+  height: var(--tab-bar-offline);
+  margin: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tab-bar__offline:empty {
+  border: 0;
+}
+
+/* The pull-to-refresh disc: parked above the screen, it follows --pull, set by the script */
+.pull {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) - 2.75rem);
+  left: calc(50% - 1.25rem);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--ink);
+  opacity: var(--pull-progress, 0);
+  transform: translateY(var(--pull, 0));
+  transition: transform 260ms var(--ease-out), opacity 260ms var(--ease-out);
+  pointer-events: none;
+}
+
+/* Under the finger it follows without delay; it only eases on the way back */
+.pull.is-pulling {
+  transition: none;
+}
+
+.pull__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(calc(var(--pull-progress, 0) * 270deg));
+}
+
+.pull.is-refreshing .pull__icon {
+  animation: pull-spin 700ms linear infinite;
+}
+
+@keyframes pull-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(1turn); }
+}
+
+/* The search lives in the tab bar, and "Le redazioni" is a tab: neither needs its web control */
+.is-app .search-toggle,
+.is-app .page-newsrooms .how-back {
+  display: none;
+}
+
+/* Pages opened from a tab keep their bar, with the way back, on screen. The home page's bar still scrolls away. */
+.is-app .masthead:not(:has(+ .panorama)) {
+  position: sticky;
+}
+
+.is-app .fresh {
+  bottom: calc(var(--tab-bar-height) + 0.75rem);
+}
+
+/* A web footer signs off a site; an app only keeps its useful part: contacts, notices, credits */
+.is-app .site-footer {
+  padding-block: 2rem calc(var(--tab-bar-height) + 1.5rem);
+}
+
+.is-app .site-footer__flags,
+.is-app .site-footer__statement {
+  display: none;
+}
+
+/* The answer to a press comes with the finger, as in a native list */
+.is-app main a:active {
+  opacity: 0.6;
+}
+
+/* ---------- Page transitions in the installed app ----------
+   The browser holds the old page until the new one is ready, then moves between the two: no white flash.
+   The switch itself (@view-transition) is inline in each <head>: read from this file it can arrive after
+   the browser has decided, and the transition is dropped. app-shell.js names the direction; without a name (or on a desktop install) the pages cross-fade. */
+@media (display-mode: standalone) {
+  /* The strip behind the clock does not travel with the page */
+  body::before {
+    view-transition-name: status-strip;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(push)::view-transition-new(root) {
+    z-index: 1;
+    animation: page-from-right 320ms var(--ease-out) both;
+  }
+
+  html:active-view-transition-type(push)::view-transition-old(root) {
+    animation: page-to-back 320ms var(--ease-out) both;
+  }
+
+  html:active-view-transition-type(pop)::view-transition-new(root) {
+    animation: page-from-back 280ms var(--ease-out) both;
+  }
+
+  html:active-view-transition-type(pop)::view-transition-old(root) {
+    z-index: 1;
+    animation: page-to-right 280ms var(--ease-out) both;
+  }
+}
+
+@keyframes page-from-right { from { transform: translateX(100%); } }
+@keyframes page-to-right { to { transform: translateX(100%); } }
+@keyframes page-to-back { to { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-from-back { from { transform: translateX(-25%); opacity: 0.6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pull,
+  .tab-bar__icon {
+    transition-property: opacity, background-color;
+  }
+
+  .pull.is-refreshing .pull__icon {
+    animation-duration: 1.6s;
+  }
 }

@@ -9,8 +9,8 @@
    ============================================================ */
 
 import { icon, labelWithIcon } from "./newsrooms.js";
+import { PLACE_KEY } from "./storage-keys.js";
 
-const PLACE_KEY = "laurin-place";
 /** Stories shown in the section: two rows of three, enough to see what is going on without a scroll. */
 const PLACE_STORIES = 6;
 

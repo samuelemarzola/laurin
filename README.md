@@ -77,7 +77,9 @@ Prima di attivare uno scraper controlla `robots.txt` e i termini d'uso della tes
 - **Frontend** (`public/`): HTML/CSS/JS senza build, mobile-first, tema chiaro/scuro, interfaccia in italiano o tedesco in base al browser, filtri lingua e fonti salvati nel browser.
   - `places.js`: la sezione "Il tuo paese", il comune sotto ogni titolo, le pagine `/luogo/<comune>`.
   - `translate.js`: traduce i titoli dell'altra lingua con il traduttore integrato del browser (Chrome), sul dispositivo; dove manca, il pulsante non compare.
-  - `sw.js` e `manifest.webmanifest`: Laurin si installa come app e, senza rete, mostra le ultime notizie viste.
+  - `sw.js` e `manifest.webmanifest`: Laurin si installa come app e, senza rete, mostra le ultime notizie viste. Con rete debole pagine e script si aprono dalla cache dopo 2 secondi di attesa; le notizie restano sempre "prima la rete".
+  - `app-shell.js`: solo nell'app installata su telefono o tablet (classe `is-app` su `<html>`). Barra di navigazione in basso, trascina per aggiornare, transizioni tra le pagine, avviso offline. Una pagina risponde alla barra con `connectPage` (vedi `app.js`); le altre seguono i link.
+  - `icons/splash/`: schermate di avvio per iPhone. Per aggiungere un modello: `SCREENS` in `src/cli/generate-splash.ts`, poi `npm run splash:generate`, che riscrive anche i tag in `index.html`.
 
 ## API
 
