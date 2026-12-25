@@ -6555,3 +6555,47 @@ main:has(> .how-signature:last-child) + .site-footer::after {
     animation-duration: 1.6s;
   }
 }
+
+/* ---------- Phones: a shorter way to the first story ----------
+   Above the first story a phone showed about 600px of an 852px screen: masthead, sky, weather and links,
+   the mission line, the sources. The type and the controls keep their size; only the air between the
+   blocks shrinks, about 60px in all, so the first story starts higher. Written last so it wins over the
+   rules for the same blocks above. */
+@media (max-width: 40rem) {
+  .masthead__inner {
+    padding-block: 0.5rem;
+  }
+
+  /* Less sky above the name; the ridge, anchored to the bottom of the frame, keeps its shape */
+  .panorama__scene {
+    height: 176px;
+  }
+
+  .panorama__title {
+    padding-top: 20px;
+  }
+
+  .panorama__line {
+    padding-block: 0.5rem 0.375rem;
+  }
+
+  .intro {
+    margin-top: 0.5rem;
+  }
+
+  .filters--top {
+    margin-top: 0.5rem;
+  }
+
+  .filters--top .filters__head {
+    padding-top: 0.375rem;
+  }
+
+  .filters--top .chips {
+    padding-block: 0.375rem 0.5rem;
+  }
+
+  .front {
+    padding-top: 0.75rem;
+  }
+}
