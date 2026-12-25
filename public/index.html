@@ -106,6 +106,19 @@
 
   <section class="panorama" id="panorama" aria-label="Il Catinaccio in questo momento" data-i18n-aria="panoramaLabel"></section>
 
+  <!-- Install invitation: shown by app.js only in a browser tab that can install Laurin and has not been told no -->
+  <aside class="install" id="install" aria-labelledby="install-title" hidden>
+    <img class="install__icon" src="/icons/icon-192.png" alt="" width="48" height="48">
+    <div class="install__body">
+      <p class="install__title" id="install-title" data-i18n="installTitle">Laurin sul telefono</p>
+      <p class="install__text" id="install-text"></p>
+    </div>
+    <button type="button" class="install__action" id="install-action" hidden data-i18n="installAction">Installa</button>
+    <button type="button" class="install__close" id="install-close" aria-label="Non ora" data-i18n-aria="installClose">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </aside>
+
   <button type="button" class="fresh" id="fresh" hidden>
     <span class="fresh__dot" aria-hidden="true"></span>
     <span class="fresh__count"></span>
