@@ -6170,6 +6170,17 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   100% { transform: scale(1); }
 }
 
+/* The strip iOS 26 samples for the status bar of the installed app (see tintIosStatusBar in app.js).
+   It sits under the masthead's own controls in colour only: same sky, no pointer events. */
+.status-tint {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  /* 12px: enough for WebKit to sample (an element with no height is ignored), short of the masthead's pills */
+  height: 12px;
+  pointer-events: none;
+}
+
 /* ---------- Easter egg: King Laurin's rose garden (rosengarten.js) ----------
    For a few seconds the panorama shows the enrosadira: a dusk sky, the far range lit pink and the
    Rosengarten itself blooming rose, with petals falling and the legend in a card over the sky. */
