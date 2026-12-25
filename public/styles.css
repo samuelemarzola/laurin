@@ -639,6 +639,9 @@ h2 {
 }
 
 .text-button {
+  /* Same box for <button> and <a>: both centre their label in the 44px target */
+  display: inline-flex;
+  align-items: center;
   min-height: 2.75rem;
   padding: 0 0.25rem;
   border: 0;
