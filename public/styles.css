@@ -6095,34 +6095,6 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   }
 }
 
-/* Installed app on iPhone (black-translucent status bar, see index.html): the page starts below the clock,
-   and a fixed strip behind the clock carries the live sky, so the top of the screen is one piece with the
-   masthead. iOS draws the status text white, so the strip stays dark enough for it: the sky on the home page,
-   ink on the pages without one. On Android and in a browser tab the inset is 0 and nothing changes. */
-@media (display-mode: standalone) {
-  body {
-    padding-top: env(safe-area-inset-top);
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 40;
-    height: env(safe-area-inset-top);
-    background: var(--sky-zenith);
-    pointer-events: none;
-  }
-
-  :root:not([data-sky]) body::before {
-    background: var(--c-ink-fixed);
-  }
-
-  .masthead {
-    top: env(safe-area-inset-top);
-  }
-}
-
 /* On a phone the home page's masthead is not sticky but relative, where `top` would push it down and open
    a gap under the headline ribbon */
 @media (display-mode: standalone) and (max-width: 40rem) {
