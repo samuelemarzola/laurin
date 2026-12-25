@@ -1943,7 +1943,9 @@ function initPanorama() {
   if (!masthead || !("IntersectionObserver" in window)) return;
   const under = { rootMargin: `-${Math.round(masthead.getBoundingClientRect().height)}px 0px 0px 0px` };
   // The masthead is part of the sky only with the page at its top
-  const onScroll = () => masthead.classList.toggle("is-scrolled", window.scrollY > 4);
+  // In the installed phone app the masthead stays sky for good, like the status bar above it: switching to
+  // paper 4px into a scroll, while the bar was still in view, flipped the language pills' colours mid-gesture
+  const onScroll = () => masthead.classList.toggle("is-scrolled", !isTouchApp && window.scrollY > 4);
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
   // The big name in the sky stands in for the masthead's own until it slides under the bar
