@@ -2,6 +2,7 @@
  * What search engines and feed readers need to find Laurin:
  *
  * - /: the home page, with the addresses in its <head> made absolute (see absoluteHead).
+ * - the static pages in STATIC_PAGES: the same absolute <head>, each with its own canonical link.
  * - /luogo/<slug>: one page per municipality and district ("Notizie da Brunico", "Nachrichten aus
  *   Bruneck"). It is the home page with its own title, description, canonical link and RSS link in the
  *   <head>; the script reads the place from the path and filters the stream. People search for their
@@ -118,6 +119,16 @@ export function registerSeoRoutes(app: FastifyInstance, db: Database): void {
     reply.header("Cache-Control", "no-cache");
     return reply.type("text/html; charset=utf-8").send(absoluteHead(await readHomeTemplate(), publicOrigin(request)));
   });
+
+  // The static pages people share (newsrooms, how it works, for newsrooms) get the same treatment as the
+  // home page: an absolute og:image, so link previews show the picture, and a canonical link of their own.
+  for (const page of STATIC_PAGES) {
+    app.get(page, async (request, reply) => {
+      const html = await readFile(path.join(PUBLIC_DIR, page), "utf8");
+      reply.header("Cache-Control", "no-cache");
+      return reply.type("text/html; charset=utf-8").send(absoluteHead(html, publicOrigin(request), page));
+    });
+  }
 
   app.get<{ Params: { slug: string } }>("/luogo/:slug", async (request, reply) => {
     const place = findPlacePage(request.params.slug);

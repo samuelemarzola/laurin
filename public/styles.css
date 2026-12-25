@@ -1436,6 +1436,92 @@ h2 {
   to { background-position: 0 0; }
 }
 
+/* ---------- Install invitation ---------- */
+
+.install {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 12px 8px 12px 12px;
+  border: var(--stroke) solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.install[hidden] {
+  display: none;
+}
+
+.install__icon {
+  flex-shrink: 0;
+  border-radius: 11px;
+}
+
+.install__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.install__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.install__text {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.install__action {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.install__action[hidden] {
+  display: none;
+}
+
+.install__close {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.install__action:active,
+.install__close:active {
+  transform: scale(0.96);
+}
+
+.install__close:hover {
+  color: var(--ink);
+}
+
 .fresh {
   position: fixed;
   left: 50%;
@@ -1782,11 +1868,18 @@ h2 {
   animation: marquee var(--marquee-duration, 60s) linear infinite;
 }
 
-/* Hover, keyboard focus or the pause button stop the ribbon so it can be read and clicked */
-.marquee:hover .marquee__track,
-.marquee:focus-within .marquee__track,
+/* The pause button, or keyboard focus, stops the ribbon so it can be read and clicked */
+.marquee:has(:focus-visible) .marquee__track,
 .marquee[data-paused="true"] .marquee__track {
   animation-play-state: paused;
+}
+
+/* Hover pauses it only with a real pointer. On a touch screen :hover sticks after a tap, so the
+   ribbon would stop for good the first time a finger touched it; there the pause button does the job. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
 }
 
 .marquee__item {
@@ -1921,18 +2014,9 @@ h2 {
 /* ---------- Reduced motion for the bold layer ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  /* The ribbon stands still and scrolls by hand; its duplicate is not needed */
-  .marquee__track {
-    animation: none;
-  }
-
-  .marquee__viewport {
-    overflow-x: auto;
-    mask-image: none;
-  }
-
-  .marquee__item[aria-hidden="true"],
-  .marquee__toggle {
+  /* A ribbon that cannot move is only a strip of half-cut headlines: it is hidden. The same
+     stories are in the stream below. */
+  .marquee {
     display: none;
   }
 

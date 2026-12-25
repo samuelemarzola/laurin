@@ -35,6 +35,14 @@ describe("absoluteHead", () => {
   });
 });
 
+describe("absoluteHead on a static page", () => {
+  it("uses the page's own path as canonical", () => {
+    const html = absoluteHead(HEAD, ORIGIN, "/come-funziona.html");
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/come-funziona.html">`);
+    expect(html).toContain(`content="${ORIGIN}/og.png"`);
+  });
+});
+
 describe("placePageHtml", () => {
   const html = placePageHtml(HEAD, { slug: "ortisei", name: { it: "Ortisei", de: "St. Ulrich in Gröden", lld: "Urtijëi" }, isDistrict: false }, ORIGIN);
 

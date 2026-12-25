@@ -121,6 +121,11 @@ const translations = {
     marqueeTitle: "Titoli in corsa",
     marqueePause: "Ferma il nastro dei titoli",
     marqueePlay: "Fai ripartire il nastro dei titoli",
+    installTitle: "Laurin sul telefono",
+    installAction: "Installa",
+    installClose: "Non ora",
+    installTextAndroid: "Aprila dalla schermata Home come un'app, anche senza rete.",
+    installTextIos: "Tocca Condividi, poi «Aggiungi alla schermata Home».",
     blockList: "In breve",
     alsoOn: "Anche su",
     blockRow: "Da vedere",
@@ -218,6 +223,11 @@ const translations = {
     marqueeTitle: "Schlagzeilen im Lauf",
     marqueePause: "Schlagzeilen-Laufband anhalten",
     marqueePlay: "Schlagzeilen-Laufband fortsetzen",
+    installTitle: "Laurin auf dem Handy",
+    installAction: "Installieren",
+    installClose: "Nicht jetzt",
+    installTextAndroid: "Öffne sie vom Startbildschirm wie eine App, auch ohne Netz.",
+    installTextIos: "Tippe auf Teilen, dann auf „Zum Home-Bildschirm“.",
     blockList: "Kurz notiert",
     alsoOn: "Auch bei",
     blockRow: "Im Bild",
@@ -1466,6 +1476,78 @@ function registerServiceWorker() {
   else window.addEventListener("load", register, { once: true });
 }
 
+/**
+ * Install invitation.
+ *
+ * Chrome on Android fires `beforeinstallprompt`: the event is kept and the card's button replays it.
+ * Safari on iPhone never offers an install prompt of its own, so the card explains the two taps
+ * (Share, then Add to Home Screen) instead. The card stays away when Laurin already runs as an app,
+ * on computers, and for good once the reader closes it or installs.
+ */
+const INSTALL_DISMISSED_KEY = "install-dismissed";
+/** Seconds of reading before the card appears: it should not greet a reader who just arrived. */
+const INSTALL_DELAY_MS = 12_000;
+
+function isRunningAsApp() {
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+/** iPhone and iPad (iPadOS reports itself as a Mac, but with touch). */
+function isAppleMobile() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function wasInstallDismissed() {
+  try {
+    return localStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberInstallDismissed() {
+  try {
+    localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+  } catch {
+    /* Private mode: the card simply comes back next visit */
+  }
+}
+
+function setUpInstallInvitation() {
+  const card = document.getElementById("install");
+  if (!card || isRunningAsApp() || wasInstallDismissed()) return;
+  const action = document.getElementById("install-action");
+  const message = document.getElementById("install-text");
+  const close = () => {
+    card.hidden = true;
+    rememberInstallDismissed();
+  };
+  const showLater = (body) => {
+    message.textContent = body;
+    setTimeout(() => { if (!wasInstallDismissed()) card.hidden = false; }, INSTALL_DELAY_MS);
+  };
+
+  document.getElementById("install-close").addEventListener("click", close);
+  window.addEventListener("appinstalled", close);
+
+  if (isAppleMobile()) {
+    showLater(text.installTextIos);
+    return;
+  }
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    action.hidden = false;
+    action.onclick = async () => {
+      event.prompt();
+      const { outcome } = await event.userChoice;
+      if (outcome === "accepted") close();
+      else card.hidden = true;
+    };
+    showLater(text.installTextAndroid);
+  }, { once: true });
+}
+
 /* ---------- Search ---------- */
 
 function openSearch() {
@@ -1757,6 +1839,7 @@ function init() {
   initPanorama();
   mountToday(document.getElementById("today"), { language: uiLanguage });
   registerServiceWorker();
+  setUpInstallInvitation();
   mountTranslator({
     button: document.getElementById("translate-toggle"),
     status: document.getElementById("translate-status"),
