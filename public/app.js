@@ -1735,9 +1735,34 @@ function currentTheme() {
 function syncThemeControls() {
   const theme = currentTheme();
   elements.themeToggle.setAttribute("aria-label", theme === "dark" ? text.themeToLight : text.themeToDark);
-  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-    if (document.documentElement.dataset.theme) meta.content = THEME_COLORS[theme];
-  }
+  syncStatusBarColor();
+}
+
+/**
+ * The phone's status bar (and Android's address bar) takes theme-color. It follows the masthead, so the top of
+ * the screen is one piece with the page: the live sky while the page sits at its top, which changes with the
+ * hour, and paper once it scrolls. A see-through masthead (the scrolled, blurred one) falls back to the theme's
+ * paper, since a status bar cannot be translucent.
+ */
+function syncStatusBarColor() {
+  const masthead = document.querySelector(".masthead");
+  const background = masthead ? getComputedStyle(masthead).backgroundColor : "";
+  const opaque = /^rgb\(/.test(background) || /^color\(srgb [^/]+\)$/.test(background);
+  const color = opaque ? background : THEME_COLORS[currentTheme()];
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+}
+
+/** Re-reads the colour whenever something that sets the masthead's background changes. */
+function watchStatusBarColor() {
+  const masthead = document.querySelector(".masthead");
+  if (!masthead) return;
+  const changes = new MutationObserver(syncStatusBarColor);
+  changes.observe(masthead, { attributes: true, attributeFilter: ["class"] });
+  changes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-sky", "data-theme"] });
+  // The masthead fades between sky and paper: read the colour again once the fade has landed
+  masthead.addEventListener("transitionend", syncStatusBarColor);
+  systemDark.addEventListener("change", syncStatusBarColor);
+  syncStatusBarColor();
 }
 
 function toggleTheme() {
@@ -1888,6 +1913,7 @@ function init() {
   mountToday(document.getElementById("today"), { language: uiLanguage });
   registerServiceWorker();
   setUpInstallInvitation();
+  watchStatusBarColor();
   lockZoomInInstalledApp();
   mountTranslator({
     button: document.getElementById("translate-toggle"),
