@@ -315,6 +315,37 @@ function nameTransitions() {
   });
 }
 
+/* ---------- Page progress ----------
+   A thin bar at the top that starts the moment a link to another page is tapped, races to about 70% and then
+   creeps, until the next page replaces this one. The wait is the same; it feels shorter because the tap is
+   answered at once instead of after the network. Active on every page, in the browser and in the app. */
+
+/** The next page is already on its way: links that open elsewhere, or that only move within this page, are not. */
+function leavesForAnotherPage(event, link) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  if (link.target && link.target !== "_self") return false;
+  if (link.hasAttribute("download")) return false;
+  const target = new URL(link.href, location.href);
+  if (target.origin !== location.origin) return false;
+  return target.pathname !== location.pathname || target.search !== location.search;
+}
+
+function mountPageProgress() {
+  const bar = document.createElement("div");
+  bar.className = "page-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.append(bar);
+  // Bubble phase, after the tabs and the page have had their say: a click they handled stays on this page
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (link && leavesForAnotherPage(event, link)) bar.classList.add("is-loading");
+  });
+  // Back to a page kept in memory (the Back gesture): its bar must not still be running
+  window.addEventListener("pageshow", () => bar.classList.remove("is-loading"));
+}
+
+mountPageProgress();
+
 if (isTouchApp) {
   document.documentElement.classList.add("is-app");
   mountTabBar();

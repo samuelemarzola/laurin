@@ -6181,6 +6181,40 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   pointer-events: none;
 }
 
+/* ---------- Page progress (app-shell.js) ----------
+   3px of lime across the top while the next page loads. Only its transform moves: scaleX from the left edge.
+   With Reduce Motion it does not travel: it fades in at once, already most of the way across. */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-progress.is-loading {
+  opacity: 1;
+  animation: page-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes page-progress {
+  0% { transform: scaleX(0); }
+  8% { transform: scaleX(0.7); }
+  100% { transform: scaleX(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-progress.is-loading {
+    animation: none;
+    transform: scaleX(0.85);
+    transition: opacity var(--dur-hover) ease;
+  }
+}
+
 /* ---------- Easter egg: King Laurin's rose garden (rosengarten.js) ----------
    For a few seconds the panorama shows the enrosadira: a dusk sky, the far range lit pink and the
    Rosengarten itself blooming rose, with petals falling and the legend in a card over the sky. */
