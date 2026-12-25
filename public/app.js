@@ -1810,12 +1810,33 @@ function syncThemeControls() {
  * hour, and paper once it scrolls. A see-through masthead (the scrolled, blurred one) falls back to the theme's
  * paper, since a status bar cannot be translucent.
  */
+let statusBarColor = "";
+
 function syncStatusBarColor() {
   const masthead = document.querySelector(".masthead");
   const background = masthead ? getComputedStyle(masthead).backgroundColor : "";
   const opaque = /^rgb\(/.test(background) || /^color\(srgb [^/]+\)$/.test(background);
   const color = opaque ? background : THEME_COLORS[currentTheme()];
+  if (color === statusBarColor) return;
+  statusBarColor = color;
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+  if (isRunningAsApp() && isAppleMobile()) nudgeIosStatusBar(color);
+}
+
+/**
+ * iOS 26 ignores theme-color in a home-screen app: it paints the status bar with the colour of the opaque
+ * fixed element at the top edge of the page (else the body's paper), and samples again only when a fixed
+ * element is added or removed. So when the colour changes, a 16px strip in that colour is laid at the top
+ * for two frames: iOS samples it, and keeps the colour after the strip is gone. 16px, not the safe-area
+ * inset, because with the default status bar that inset is 0 and WebKit ignores an element with no height.
+ * Same technique as Open WebUI (github.com/open-webui/open-webui/pull/36024).
+ */
+function nudgeIosStatusBar(color) {
+  const strip = document.createElement("div");
+  strip.setAttribute("aria-hidden", "true");
+  strip.style.cssText = `position:fixed;inset:0 0 auto;height:16px;z-index:2147483647;pointer-events:none;background:${color}`;
+  document.body.append(strip);
+  requestAnimationFrame(() => requestAnimationFrame(() => strip.remove()));
 }
 
 /** Re-reads the colour whenever something that sets the masthead's background changes. */
