@@ -1820,23 +1820,29 @@ function syncStatusBarColor() {
   if (color === statusBarColor) return;
   statusBarColor = color;
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
-  if (isRunningAsApp() && isAppleMobile()) nudgeIosStatusBar(color);
+  if (isRunningAsApp() && isAppleMobile()) tintIosStatusBar(opaque ? color : null);
 }
 
 /**
- * iOS 26 ignores theme-color in a home-screen app: it paints the status bar with the colour of the opaque
- * fixed element at the top edge of the page (else the body's paper), and samples again only when a fixed
- * element is added or removed. So when the colour changes, a 16px strip in that colour is laid at the top
- * for two frames: iOS samples it, and keeps the colour after the strip is gone. 16px, not the safe-area
- * inset, because with the default status bar that inset is 0 and WebKit ignores an element with no height.
- * Same technique as Open WebUI (github.com/open-webui/open-webui/pull/36024).
+ * iOS 26 ignores theme-color in a home-screen app: it paints the status bar with the opaque fixed element at
+ * the top edge of the page, else with the body's paper, and samples again whenever a fixed element is added
+ * or removed (a strip shown for a moment only flashes: its removal brings the paper back).
+ * So while the masthead is sky, a 16px strip in the sky's colour stays at the top, invisible over the masthead
+ * of the same colour; once the page scrolls the strip goes and iOS falls back to the paper, which is right.
+ * A new colour is a new strip, added before the old one leaves, because iOS does not see a colour change on
+ * an element already there. A fixed height (12px, styles.css), not the safe-area inset: with the default status
+ * bar that inset is 0, and WebKit ignores an element with no height.
  */
-function nudgeIosStatusBar(color) {
-  const strip = document.createElement("div");
-  strip.setAttribute("aria-hidden", "true");
-  strip.style.cssText = `position:fixed;inset:0 0 auto;height:16px;z-index:2147483647;pointer-events:none;background:${color}`;
-  document.body.append(strip);
-  requestAnimationFrame(() => requestAnimationFrame(() => strip.remove()));
+function tintIosStatusBar(color) {
+  const old = document.querySelector(".status-tint");
+  if (color) {
+    const strip = document.createElement("div");
+    strip.className = "status-tint";
+    strip.setAttribute("aria-hidden", "true");
+    strip.style.background = color;
+    document.body.append(strip);
+  }
+  old?.remove();
 }
 
 /** Re-reads the colour whenever something that sets the masthead's background changes. */
