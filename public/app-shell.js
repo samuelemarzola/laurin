@@ -126,9 +126,13 @@ function tick() {
   navigator.vibrate?.(8);
 }
 
+/**
+ * Back to the top with a glide, always, as the native iPhone apps do when their bar is tapped, even with
+ * Reduce Motion on: the reader asked for this movement with a tap, and a jump would lose their place.
+ * Used by the tabs ("Notizie" and the tab you are in) and by "show the new stories".
+ */
 export function scrollToTop() {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /** Tapping the tab you are in goes back to its top, as in every native app. */
