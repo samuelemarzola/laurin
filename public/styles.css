@@ -6566,6 +6566,12 @@ main:has(> .how-signature:last-child) + .site-footer::after {
     padding-block: 0.5rem;
   }
 
+  /* In the installed app the 12px sky strip for the status bar (.status-tint) lies over the top of the page:
+     the pills start below it, with the same 6px of air the browser gives them */
+  .is-app .masthead__inner {
+    padding-top: calc(12px + 0.375rem);
+  }
+
   /* Less sky above the name; the ridge, anchored to the bottom of the frame, keeps its shape */
   .panorama__scene {
     height: 176px;
