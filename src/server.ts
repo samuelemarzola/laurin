@@ -31,9 +31,12 @@ async function main(): Promise<void> {
   await registerCronRoutes(app, jobs, config.cronSecret);
   await app.register(fastifyStatic, {
     root: path.resolve(process.cwd(), "public"),
-    // Fonts never change under the same name; pages, styles and scripts revalidate via ETag
+    // Fonts never change under the same name; pages, styles and scripts revalidate via ETag. no-cache is
+    // written out (not left to the default max-age=0) because Hostinger's CDN turned the default into a week,
+    // and phones kept last week's styles after a deploy.
     setHeaders: (response, filePath) => {
-      if (filePath.includes(`${path.sep}fonts${path.sep}`)) response.header("cache-control", "public, max-age=31536000, immutable");
+      const immutable = filePath.includes(`${path.sep}fonts${path.sep}`);
+      response.header("cache-control", immutable ? "public, max-age=31536000, immutable" : "no-cache");
     },
   });
 

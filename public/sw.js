@@ -17,7 +17,7 @@
    ============================================================ */
 
 /** Bump to drop every cache written by an older worker. */
-const VERSION = "laurin-v3";
+const VERSION = "laurin-v4";
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
 /** API answers kept for offline use: enough for the home page, the town section and a few place pages. */
@@ -57,7 +57,8 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
       // One by one, so a single missing file cannot fail the whole install
-      await Promise.allSettled(SHELL.map((url) => cache.add(url)));
+      // no-cache: revalidate with the server, never copy a stale file out of the HTTP cache into this one
+      await Promise.allSettled(SHELL.map((url) => cache.add(new Request(url, { cache: "no-cache" }))));
       await self.skipWaiting();
     })(),
   );
@@ -124,8 +125,17 @@ async function networkFirst(event, { cacheName, maxEntries, patienceMs }) {
   }
 }
 
+/**
+ * Hostinger's CDN rewrites the cache headers of styles and scripts to a week, so a plain fetch could hand
+ * back last week's file from the browser's HTTP cache. Styles and scripts are asked with no-cache: the
+ * browser revalidates with the server (a cheap 304 when nothing changed). Navigations already revalidate.
+ */
+function revalidating(request) {
+  return request.mode === "navigate" ? request : new Request(request, { cache: "no-cache" });
+}
+
 async function fetchAndStore(request, cache, maxEntries) {
-  const response = await fetch(request);
+  const response = await fetch(revalidating(request));
   if (response.ok) {
     await cache.put(request, response.clone());
     if (maxEntries) trim(cache, maxEntries);
