@@ -356,9 +356,11 @@ h2 {
   transition: background-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
 
-.theme-toggle:hover {
-  background: var(--lld);
-  color: var(--c-ink-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover {
+    background: var(--lld);
+    color: var(--c-ink-fixed);
+  }
 }
 
 .theme-toggle:active {
@@ -579,8 +581,10 @@ h2 {
   padding-bottom: 2px;
 }
 
-.link:hover {
-  background-size: 100% 3px;
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    background-size: 100% 3px;
+  }
 }
 
 .button {
@@ -603,9 +607,11 @@ h2 {
     color var(--dur-hover) ease, border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
 }
 
-.button:hover {
-  background: var(--lld);
-  color: var(--c-ink-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--lld);
+    color: var(--c-ink-fixed);
+  }
 }
 
 .button:active {
@@ -631,9 +637,11 @@ h2 {
   border-color: var(--ink);
 }
 
-.button--quiet:hover {
-  background: var(--lld);
-  color: var(--c-ink-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .button--quiet:hover {
+    background: var(--lld);
+    color: var(--c-ink-fixed);
+  }
 }
 
 /* Loading keeps the label (Vercel) and adds a small indicator */
@@ -673,8 +681,10 @@ h2 {
   transition: color var(--dur-hover) ease;
 }
 
-.text-button:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .text-button:hover {
+    color: var(--ink);
+  }
 }
 
 .text-button[hidden] {
@@ -967,8 +977,10 @@ h2 {
     transform var(--dur-press) var(--ease-out);
 }
 
-.chip:hover {
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    border-color: var(--line-strong);
+  }
 }
 
 .chip:active {
@@ -1535,8 +1547,10 @@ h2 {
   transform: scale(0.96);
 }
 
-.install__close:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .install__close:hover {
+    color: var(--ink);
+  }
 }
 
 .fresh {
@@ -1573,9 +1587,11 @@ h2 {
   display: none;
 }
 
-.fresh:hover {
-  background: var(--lime);
-  color: var(--lime-ink);
+@media (hover: hover) and (pointer: fine) {
+  .fresh:hover {
+    background: var(--lime);
+    color: var(--lime-ink);
+  }
 }
 
 .fresh:active {
@@ -1589,8 +1605,10 @@ h2 {
   background: var(--lime);
 }
 
-.fresh:hover .fresh__dot {
-  background: var(--lime-ink);
+@media (hover: hover) and (pointer: fine) {
+  .fresh:hover .fresh__dot {
+    background: var(--lime-ink);
+  }
 }
 
 .fresh__action {
@@ -1845,9 +1863,11 @@ h2 {
   transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease;
 }
 
-.marquee__toggle:hover {
-  background: var(--lime);
-  color: var(--c-ink-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .marquee__toggle:hover {
+    background: var(--lime);
+    color: var(--c-ink-fixed);
+  }
 }
 
 .marquee__icon {
@@ -1932,10 +1952,12 @@ h2 {
   text-decoration: none;
 }
 
-.marquee__link:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .marquee__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 }
 
 .marquee__link:focus-visible {
@@ -2375,9 +2397,11 @@ h2 {
   transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
 }
 
-.topic-nav__link:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) and (pointer: fine) {
+  .topic-nav__link:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 .topic-nav__link:active {
@@ -2431,10 +2455,12 @@ h2 {
   transition: color var(--dur-hover) ease;
 }
 
-.topic__more:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .topic__more:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
 .topic__list {
@@ -2692,8 +2718,10 @@ h2 {
   transition: border-color var(--dur-hover) ease;
 }
 
-.newsroom:hover {
-  border-color: var(--c-paper-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .newsroom:hover {
+    border-color: var(--c-paper-fixed);
+  }
 }
 
 .newsroom__badge {
@@ -2776,9 +2804,11 @@ h2 {
   color: var(--c-ink-fixed);
 }
 
-.newsroom__visit:hover {
-  background: var(--rosa);
-  border-color: var(--rosa);
+@media (hover: hover) and (pointer: fine) {
+  .newsroom__visit:hover {
+    background: var(--rosa);
+    border-color: var(--rosa);
+  }
 }
 
 .newsroom__only {
@@ -2787,8 +2817,10 @@ h2 {
   border-color: var(--c-newsroom-dark-line-strong);
 }
 
-.newsroom__only:hover {
-  border-color: var(--c-paper-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .newsroom__only:hover {
+    border-color: var(--c-paper-fixed);
+  }
 }
 
 .newsroom__visit:active,
@@ -3299,8 +3331,10 @@ a.button {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.pledge__action:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .pledge__action:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 /* Legal pages: body text keeps a readable measure */
@@ -3417,10 +3451,12 @@ a.button {
   transition: transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
 }
 
-.newsroom:hover {
-  border-color: var(--c-ink-fixed);
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--rosa);
+@media (hover: hover) and (pointer: fine) {
+  .newsroom:hover {
+    border-color: var(--c-ink-fixed);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--rosa);
+  }
 }
 
 .newsroom__meta {
@@ -3445,10 +3481,12 @@ a.button {
   color: var(--c-plate);
 }
 
-.newsroom__visit:hover {
-  background: var(--rosa);
-  border-color: var(--c-ink-fixed);
-  color: var(--c-ink-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .newsroom__visit:hover {
+    background: var(--rosa);
+    border-color: var(--c-ink-fixed);
+    color: var(--c-ink-fixed);
+  }
 }
 
 .newsroom__only {
@@ -3456,8 +3494,10 @@ a.button {
   color: var(--c-ink-fixed);
 }
 
-.newsroom__only:hover {
-  border-color: var(--c-ink-fixed);
+@media (hover: hover) and (pointer: fine) {
+  .newsroom__only:hover {
+    border-color: var(--c-ink-fixed);
+  }
 }
 
 .newsroom__badge--logo {
@@ -4765,9 +4805,11 @@ a.button {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.heatmap__grid .heatmap__cell:hover {
-  outline: 2px solid var(--rosa);
-  outline-offset: 1px;
+@media (hover: hover) and (pointer: fine) {
+  .heatmap__grid .heatmap__cell:hover {
+    outline: 2px solid var(--rosa);
+    outline-offset: 1px;
+  }
 }
 
 .heatmap__axis {
@@ -5622,9 +5664,11 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   height: 0.85rem;
 }
 
-.place-tag:hover {
-  border-color: var(--ink);
-  background: var(--paper-raised);
+@media (hover: hover) and (pointer: fine) {
+  .place-tag:hover {
+    border-color: var(--ink);
+    background: var(--paper-raised);
+  }
 }
 
 .place__nearby .place-tag {
@@ -6016,6 +6060,27 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   .newsrooms .newsrooms__actions .newsrooms__more:not(.newsrooms__all):hover {
     background: var(--lld);
     border-color: var(--lld);
+  }
+}
+
+/* The way to the full page: same height as "Mostra tutte", outlined in paper, so the pair reads as one
+   primary and one secondary action. On its yellow hover the label turns ink, never paper on yellow. */
+.newsrooms .newsrooms__actions .newsrooms__all {
+  min-height: 3.5rem;
+  justify-content: center;
+  font-size: 1.0625rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .newsrooms .newsrooms__actions .newsrooms__all:hover {
+    color: var(--c-ink-fixed);
+  }
+}
+
+/* On a phone the two stack, full width: two pills of different widths side by side looked unfinished */
+@media (max-width: 40rem) {
+  .newsrooms .newsrooms__actions .newsrooms__more {
+    flex: 1 1 100%;
   }
 }
 
