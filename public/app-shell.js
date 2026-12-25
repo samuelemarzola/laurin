@@ -75,11 +75,38 @@ export function connectPage(handlers) {
   page = { ...page, ...handlers };
 }
 
+/**
+ * On the home page "Paese" does not navigate: it scrolls to the "Il tuo paese" section. The tab is then
+ * the one the reader is in while that section crosses the middle of the screen, so tapping it lights it
+ * and scrolling away hands the light back to "Notizie".
+ */
+function isPlaceInView() {
+  const place = document.getElementById("place");
+  if (!place || place.hidden) return false;
+  const { top, bottom } = place.getBoundingClientRect();
+  const middle = window.innerHeight / 2;
+  return top <= middle && bottom >= middle;
+}
+
+/** Keeps the lit tab in step with the scroll on the home page, at most once per frame. */
+function followScroll() {
+  if (location.pathname !== "/") return;
+  let queued = false;
+  window.addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      syncTabs();
+    });
+  }, { passive: true });
+}
+
 /** The tab the reader is in, or undefined on pages that belong to none (privacy, legal notes…). */
 function currentTab() {
   const search = document.getElementById("search");
   if (search && !search.hidden) return "search";
-  if (location.pathname === "/") return "news";
+  if (location.pathname === "/") return isPlaceInView() ? "place" : "news";
   if (location.pathname.startsWith("/luogo/")) return "place";
   if (location.pathname === "/redazioni.html") return "newsrooms";
   return undefined;
@@ -147,6 +174,7 @@ function mountTabBar() {
   }
   document.body.append(bar);
   syncTabs();
+  followScroll();
   watchConnection(offline);
 }
 
