@@ -126,6 +126,7 @@ const translations = {
     installClose: "Non ora",
     installTextAndroid: "Aprila dalla schermata Home come un'app, anche senza rete.",
     installTextIos: "Tocca Condividi, poi «Aggiungi alla schermata Home».",
+    installTextInApp: "Per installarla, apri questa pagina in Safari dal menu ⋯ dell'app.",
     blockList: "In breve",
     alsoOn: "Anche su",
     blockRow: "Da vedere",
@@ -228,6 +229,7 @@ const translations = {
     installClose: "Nicht jetzt",
     installTextAndroid: "Öffne sie vom Startbildschirm wie eine App, auch ohne Netz.",
     installTextIos: "Tippe auf Teilen, dann auf „Zum Home-Bildschirm“.",
+    installTextInApp: "Zum Installieren öffne diese Seite über das ⋯-Menü der App in Safari.",
     blockList: "Kurz notiert",
     alsoOn: "Auch bei",
     blockRow: "Im Bild",
@@ -1497,6 +1499,16 @@ function isAppleMobile() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
+/**
+ * Browsers built into social apps (Instagram, Facebook, Messenger, LinkedIn, TikTok, Snapchat, Line)
+ * cannot add a page to the home screen: the reader has to open it in Safari first. They name
+ * themselves in the user agent. WhatsApp and Telegram usually open links in Apple's Safari view,
+ * whose user agent is Safari's own, so they cannot be told apart; that view has its own Safari button.
+ */
+function isInAppBrowser() {
+  return /FBAN|FBAV|FB_IAB|Instagram|Messenger|LinkedInApp|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent);
+}
+
 function wasInstallDismissed() {
   try {
     return localStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
@@ -1513,11 +1525,35 @@ function rememberInstallDismissed() {
   }
 }
 
+/**
+ * The card names the iPhone menu entries, which follow the phone's language, not the page's. The page
+ * itself speaks Italian or German; a phone set to English gets the card in English so the words match
+ * what the Share menu shows ("Add to Home Screen").
+ */
+const INSTALL_TEXT_EN = {
+  installTitle: "Laurin on your phone",
+  installAction: "Install",
+  installClose: "Not now",
+  installTextAndroid: "Open it from your home screen like an app, even offline.",
+  installTextIos: "Tap Share, then \u201cAdd to Home Screen\u201d.",
+  installTextInApp: "To install it, open this page in Safari from the app\u2019s \u22ef menu.",
+};
+
+function installStrings() {
+  return navigator.language?.toLowerCase().startsWith("en") ? INSTALL_TEXT_EN : text;
+}
+
 function setUpInstallInvitation() {
   const card = document.getElementById("install");
   if (!card || isRunningAsApp() || wasInstallDismissed()) return;
   const action = document.getElementById("install-action");
   const message = document.getElementById("install-text");
+  const strings = installStrings();
+  if (strings === INSTALL_TEXT_EN) {
+    document.getElementById("install-title").textContent = strings.installTitle;
+    action.textContent = strings.installAction;
+    document.getElementById("install-close").setAttribute("aria-label", strings.installClose);
+  }
   const close = () => {
     card.hidden = true;
     rememberInstallDismissed();
@@ -1531,7 +1567,7 @@ function setUpInstallInvitation() {
   window.addEventListener("appinstalled", close);
 
   if (isAppleMobile()) {
-    showLater(text.installTextIos);
+    showLater(isInAppBrowser() ? strings.installTextInApp : strings.installTextIos);
     return;
   }
 
@@ -1544,7 +1580,7 @@ function setUpInstallInvitation() {
       if (outcome === "accepted") close();
       else card.hidden = true;
     };
-    showLater(text.installTextAndroid);
+    showLater(strings.installTextAndroid);
   }, { once: true });
 }
 
