@@ -6181,6 +6181,13 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   pointer-events: none;
 }
 
+/* The installed app on a phone leaves the headline ribbon out, at the owner's request: at the top of the
+   screen it sat under the status bar's sky strip and was cut, and the same stories are in the feed below.
+   In a browser tab the ribbon keeps running. */
+.is-app .marquee {
+  display: none;
+}
+
 /* ---------- Page progress (app-shell.js) ----------
    3px of lime across the top while the next page loads. Only its transform moves: scaleX from the left edge.
    With Reduce Motion it does not travel: it fades in at once, already most of the way across. */
