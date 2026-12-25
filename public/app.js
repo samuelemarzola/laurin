@@ -1525,11 +1525,35 @@ function rememberInstallDismissed() {
   }
 }
 
+/**
+ * The card names the iPhone menu entries, which follow the phone's language, not the page's. The page
+ * itself speaks Italian or German; a phone set to English gets the card in English so the words match
+ * what the Share menu shows ("Add to Home Screen").
+ */
+const INSTALL_TEXT_EN = {
+  installTitle: "Laurin on your phone",
+  installAction: "Install",
+  installClose: "Not now",
+  installTextAndroid: "Open it from your home screen like an app, even offline.",
+  installTextIos: "Tap Share, then \u201cAdd to Home Screen\u201d.",
+  installTextInApp: "To install it, open this page in Safari from the app\u2019s \u22ef menu.",
+};
+
+function installStrings() {
+  return navigator.language?.toLowerCase().startsWith("en") ? INSTALL_TEXT_EN : text;
+}
+
 function setUpInstallInvitation() {
   const card = document.getElementById("install");
   if (!card || isRunningAsApp() || wasInstallDismissed()) return;
   const action = document.getElementById("install-action");
   const message = document.getElementById("install-text");
+  const strings = installStrings();
+  if (strings === INSTALL_TEXT_EN) {
+    document.getElementById("install-title").textContent = strings.installTitle;
+    action.textContent = strings.installAction;
+    document.getElementById("install-close").setAttribute("aria-label", strings.installClose);
+  }
   const close = () => {
     card.hidden = true;
     rememberInstallDismissed();
@@ -1543,7 +1567,7 @@ function setUpInstallInvitation() {
   window.addEventListener("appinstalled", close);
 
   if (isAppleMobile()) {
-    showLater(isInAppBrowser() ? text.installTextInApp : text.installTextIos);
+    showLater(isInAppBrowser() ? strings.installTextInApp : strings.installTextIos);
     return;
   }
 
@@ -1556,7 +1580,7 @@ function setUpInstallInvitation() {
       if (outcome === "accepted") close();
       else card.hidden = true;
     };
-    showLater(text.installTextAndroid);
+    showLater(strings.installTextAndroid);
   }, { once: true });
 }
 
