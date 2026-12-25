@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Laurin · Cosa succede attorno a te, dalle redazioni dell'Alto Adige</title>
+  <title>Laurin · Cosa succede attorno a te, dalle redazioni dell’Alto Adige</title>
   <meta name="description" content="Le notizie di tutte le testate dell'Alto Adige in un'unica pagina, in italiano, tedesco e ladino, divise per tema. Ogni titolo porta all'articolo sul sito di chi l'ha scritto.">
   <meta property="og:title" content="Laurin · Cosa succede attorno a te">
   <meta property="og:site_name" content="Laurin">
@@ -30,6 +30,8 @@
   <link rel="preload" href="/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <script>
+    // Marks that scripts run, so states that need JavaScript to undo them (the hidden wordmark) never apply without it
+    document.documentElement.classList.add("js");
     // Applied before first paint so a saved theme never flashes the other one
     try {
       var savedTheme = localStorage.getItem("theme");
@@ -64,13 +66,13 @@
       <nav class="language-switch" aria-label="Lingua delle notizie" data-i18n-aria="languageFilter">
         <button type="button" class="language-switch__option" data-lang="" aria-pressed="true" data-i18n="allLanguages">Tutte</button>
         <button type="button" class="language-switch__option" data-lang="it" aria-pressed="false">
-          <span class="language-dot language-dot--it" aria-hidden="true"></span>IT<span class="visually-hidden" lang="it"> · Italiano</span>
+          <span class="language-dot language-dot--it" aria-hidden="true"></span>IT<span class="visually-hidden" lang="it">, Italiano</span>
         </button>
         <button type="button" class="language-switch__option" data-lang="de" aria-pressed="false">
-          <span class="language-dot language-dot--de" aria-hidden="true"></span>DE<span class="visually-hidden" lang="de"> · Deutsch</span>
+          <span class="language-dot language-dot--de" aria-hidden="true"></span>DE<span class="visually-hidden" lang="de">, Deutsch</span>
         </button>
         <button type="button" class="language-switch__option" data-lang="lld" aria-pressed="false">
-          <span class="language-dot language-dot--lld" aria-hidden="true"></span>LLD<span class="visually-hidden" lang="lld"> · Ladin</span>
+          <span class="language-dot language-dot--lld" aria-hidden="true"></span>LLD<span class="visually-hidden" lang="lld">, Ladin</span>
         </button>
       </nav>
 
@@ -126,7 +128,7 @@
     </div>
 
     <p class="intro wrap" id="intro">
-      <span class="intro__text" data-i18n="introText">Le notizie di tutte le redazioni dell'Alto Adige, in un posto solo. Ogni titolo ti porta alla fonte: leggila lì, è così che il giornalismo locale vive.</span>
+      <span class="intro__text" data-i18n="introText">Le notizie di tutte le redazioni dell’Alto Adige, in un posto solo. Ogni titolo ti porta alla fonte: leggila lì, è così che il giornalismo locale vive.</span>
       <!-- Shown by translate.js only where the browser can translate on the device -->
       <button type="button" class="intro__translate" id="translate-toggle" aria-pressed="false" hidden>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
@@ -151,7 +153,7 @@
         <ul class="seconds" id="seconds"></ul>
       </div>
       <aside class="latest" aria-labelledby="latest-title" data-enter>
-        <h3 class="label" id="latest-title"><span class="label__mark" data-i18n="latest">Ultim'ora</span></h3>
+        <h3 class="label" id="latest-title"><span class="label__mark" data-i18n="latest">Ultim’ora</span></h3>
         <ul class="latest__list" id="latest-list"></ul>
       </aside>
     </section>
@@ -193,9 +195,9 @@
     <section class="newsrooms" id="newsrooms" aria-labelledby="newsrooms-title">
       <div class="wrap">
         <div class="newsrooms__intro">
-          <h2 class="newsrooms__title" id="newsrooms-title" data-i18n="missionTitle">Dietro ogni titolo c'è qualcuno che è andato a vedere</h2>
+          <h2 class="newsrooms__title" id="newsrooms-title" data-i18n="missionTitle">Dietro ogni titolo c’è qualcuno che è andato a vedere</h2>
           <div class="newsrooms__text">
-            <p data-i18n="missionBody">Laurin mette in un unico posto il lavoro di tutte le redazioni dell'Alto Adige, perché chi ci vive, soprattutto chi è giovane, sappia cosa succede nella sua città, nella sua valle, nel suo comune. Nessuna notizia viene riscritta: ognuna si legge sul sito di chi l'ha scritta.</p>
+            <p data-i18n="missionBody">Laurin mette in un unico posto il lavoro di tutte le redazioni dell’Alto Adige, perché chi ci vive, soprattutto chi è giovane, sappia cosa succede nella sua città, nella sua valle, nel suo comune. Nessuna notizia viene riscritta: ognuna si legge sul sito di chi l’ha scritta.</p>
             <ul class="pledges">
               <li>
                 <p><strong data-i18n="pledge1Title">Leggi alla fonte.</strong> <span data-i18n="pledge1Body">Ogni clic va alla testata: è così che il giornalismo locale resta in piedi.</span></p>
@@ -215,13 +217,13 @@
           </div>
         </div>
         <div class="newsrooms__head">
-          <h3 class="newsrooms__subtitle" data-i18n="newsroomsTitle">Le redazioni che ti raccontano l'Alto Adige</h3>
+          <h3 class="newsrooms__subtitle" data-i18n="newsroomsTitle">Le redazioni che ti raccontano l’Alto Adige</h3>
           <p class="newsrooms__count" id="newsrooms-count"></p>
         </div>
         <ul class="newsroom-grid" id="newsroom-grid" data-collapsed="true"></ul>
         <div class="newsrooms__actions">
           <button type="button" class="button button--quiet newsrooms__more" id="newsrooms-more" aria-controls="newsroom-grid" aria-expanded="false" hidden></button>
-          <a class="button button--quiet newsrooms__more newsrooms__all" href="/redazioni.html"><span data-i18n="newsroomsAll">Vedi l'elenco completo</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="button button--quiet newsrooms__more newsrooms__all" href="/redazioni.html"><span data-i18n="newsroomsAll">Vedi l’elenco completo</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
         </div>
       </div>
     </section>
@@ -254,15 +256,15 @@
   <footer class="site-footer">
     <div class="wrap">
       <p class="site-footer__flags" aria-hidden="true"><span></span><span></span><span></span></p>
-      <p class="site-footer__statement" data-i18n="footerStatement">Informati. Fatti un'idea. Partecipa.</p>
+      <p class="site-footer__statement" data-i18n="footerStatement">Informati. Fatti un’idea. Partecipa.</p>
       <div class="site-footer__row">
-        <p data-i18n="footerAbout">Laurin è il re leggendario del Catinaccio: la sua maledizione dimenticò il tramonto, e da allora le Dolomiti si accendono di rosa. L'obiettivo è accendere la stessa luce sulle notizie di casa.</p>
+        <p data-i18n="footerAbout">Laurin è il re leggendario del Catinaccio: la sua maledizione dimenticò il tramonto, e da allora le Dolomiti si accendono di rosa. L’obiettivo è accendere la stessa luce sulle notizie di casa.</p>
         <p>
           <span data-i18n="footerPublishers">Sei una testata e vuoi segnalare qualcosa, o chiedere la rimozione di un contenuto?</span>
           <a class="link" href="mailto:info@samuelemarzola.it?subject=Laurin" data-i18n="contactUs">Scrivi una mail</a>
         </p>
       </div>
-      <p class="site-footer__disclaimer" data-i18n="footerDisclaimer">Laurin è un aggregatore indipendente e non è una testata giornalistica: non produce né modifica notizie. Titoli, brevi estratti, immagini e marchi appartengono ai rispettivi editori e rimandano sempre all'articolo originale. I temi sono assegnati in automatico e possono contenere errori; per l'esattezza dei contenuti fa fede la fonte.</p>
+      <p class="site-footer__disclaimer" data-i18n="footerDisclaimer">Laurin è un aggregatore indipendente e non è una testata giornalistica: non produce né modifica notizie. Titoli, brevi estratti, immagini e marchi appartengono ai rispettivi editori e rimandano sempre all’articolo originale. I temi sono assegnati in automatico e possono contenere errori; per l’esattezza dei contenuti fa fede la fonte.</p>
       <div class="site-footer__legal">
         <nav class="site-footer__links" aria-label="Informazioni legali" data-i18n-aria="legalNav">
           <a class="link" href="/privacy.html" data-i18n="privacyLink">Privacy policy</a>
@@ -272,7 +274,7 @@
         </nav>
         <p class="site-footer__credits">
           <span data-i18n="creditsBy">Progettato e sviluppato da</span>
-          <a class="link" href="https://samuelemarzola.it" target="_blank" rel="noopener" aria-describedby="new-tab-hint">Samuele Marzola</a> · <span data-i18n="creditsRole">Web Developer</span> ·
+          <a class="link" href="https://samuelemarzola.it" target="_blank" rel="noopener" aria-describedby="new-tab-hint">Samuele Marzola</a>, <span data-i18n="creditsRole">Web Developer</span>.<br>
           <a class="link" href="mailto:info@samuelemarzola.it">info@samuelemarzola.it</a>
         </p>
       </div>

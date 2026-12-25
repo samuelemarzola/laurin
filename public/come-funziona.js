@@ -367,7 +367,7 @@ function renderMachine(stats) {
       const meta = document.createElement("p");
       meta.className = "machine__meta";
       meta.innerHTML = `<span class="lang-tag lang-tag--${feed.language}">${feed.language.toUpperCase()}</span><span></span>`;
-      meta.lastChild.textContent = `${text.method[feed.method]} · ${text.every(feed.intervalMinutes)}`;
+      meta.lastChild.textContent = `${text.method[feed.method]}, ${text.every(feed.intervalMinutes)}`;
       const status = document.createElement("p");
       status.className = "machine__status";
       const when = feed.lastFetchedAt ? text.checked(relativeTime(new Date(feed.lastFetchedAt))) : text.neverChecked;

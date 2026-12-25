@@ -189,10 +189,10 @@ function normalize(value) {
     .trim();
 }
 
-/** The option label in the list: "Merano · Meran", or one name when both are the same. */
+/** The option label in the list: "Merano / Meran", or one name when both are the same. */
 function optionLabel(entry) {
   const names = [...new Set([entry.name.it, entry.name.de, entry.name.lld].filter(Boolean))];
-  return names.join(" · ");
+  return names.join(" / ");
 }
 
 /** Finds the municipality or district a typed name means: an option label, or any of its names. */
@@ -400,10 +400,10 @@ function currentPlace(entry, text, uiLanguage, reset) {
   other.className = "place__other-name";
   other.translate = false;
   const otherNames = [...new Set([entry.name.it, entry.name.de, entry.name.lld].filter(Boolean))].filter((name) => name !== placeName(entry.slug, uiLanguage));
-  other.textContent = otherNames.join(" · ");
+  other.textContent = otherNames.join(" / ");
   const counts = document.createElement("span");
   counts.className = "place__counts";
-  counts.textContent = `${text.placeToday(entry.today)} · ${text.placeWeek(entry.week)}`;
+  counts.textContent = `${text.placeToday(entry.today)}, ${text.placeWeek(entry.week)}`;
   facts.append(icon("map-pin"), other, counts);
   if (!other.textContent) other.remove();
 

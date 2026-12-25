@@ -269,7 +269,7 @@ export function createNewsroom(source, { text, uiLanguage, onOnlySource, heading
   meta.className = "newsroom__meta";
   const type = text.sourceTypes[source.type];
   const stories = source.articlesToday > 0 ? text.newsroomStories(source.articlesToday) : text.newsroomQuiet;
-  meta.textContent = type ? `${type} · ${stories}` : stories;
+  meta.textContent = type ? `${type}, ${stories}` : stories;
   body.append(name, meta);
   const aboutLine = NEWSROOM_ABOUT[source.slug]?.[uiLanguage];
   if (aboutLine) {
