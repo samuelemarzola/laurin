@@ -1543,6 +1543,18 @@ function installStrings() {
   return navigator.language?.toLowerCase().startsWith("en") ? INSTALL_TEXT_EN : text;
 }
 
+/**
+ * Pinch zoom off inside the installed app on iPhone, at the owner's request: Safari ignores
+ * user-scalable=no, but still lets a page cancel its own gesture events. Only in the installed app:
+ * in a Safari tab the reader keeps the zoom the browser promises.
+ */
+function lockZoomInInstalledApp() {
+  if (!isRunningAsApp() || !isAppleMobile()) return;
+  for (const type of ["gesturestart", "gesturechange"]) {
+    document.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+  }
+}
+
 function setUpInstallInvitation() {
   const card = document.getElementById("install");
   if (!card || isRunningAsApp() || wasInstallDismissed()) return;
@@ -1876,6 +1888,7 @@ function init() {
   mountToday(document.getElementById("today"), { language: uiLanguage });
   registerServiceWorker();
   setUpInstallInvitation();
+  lockZoomInInstalledApp();
   mountTranslator({
     button: document.getElementById("translate-toggle"),
     status: document.getElementById("translate-status"),

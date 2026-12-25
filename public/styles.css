@@ -140,6 +140,23 @@ html {
   color: var(--ink);
 }
 
+/* App feel on touch screens: a long press on a control does not open the Copy / Share callout, and a
+   tap that lingers does not select the control's label. Story links keep the callout, so a reader can
+   still long-press a headline to copy or share it. */
+button,
+[role="button"],
+.chip,
+.language-switch,
+.marquee__toggle,
+.install,
+.fresh,
+.panorama__how,
+.panorama__weather {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* Vercel guidelines: no double-tap zoom delay on controls, no grey tap flash over our own pressed states */
 a,
 button {
