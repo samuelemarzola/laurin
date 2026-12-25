@@ -36,6 +36,13 @@
       "when": 1797685086867,
       "tag": "0004_article_places",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797859525080,
+      "tag": "0005_enable_rls",
+      "breakpoints": true
     }
   ]
 }

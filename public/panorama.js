@@ -276,7 +276,7 @@ export function mountPanorama(root, { language = "it" } = {}) {
     const date = now();
     if (startOfDay(date).toDateString() !== today.day) today = sunTimes(date);
     const altitude = paint(scene, date);
-    dateLine.textContent = dateFormats.map((format) => capitalise(format.format(date))).join(" · ");
+    dateLine.textContent = dateFormats.map((format) => capitalise(format.format(date))).join(" / ");
     mastheadDate.textContent = dateLine.textContent;
     const phase = phaseOf(altitude, date.getHours() < 12);
     const sunrise = today.sunrise ? clock.format(today.sunrise) : "–";
