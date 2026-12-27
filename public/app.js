@@ -4,6 +4,7 @@ import { mountToday } from "./today.js";
 import { NEWSROOM_TEXT, createLogo, fillNewsroomCount, createNewsroom, initials, labelWithIcon, tagOutbound } from "./newsrooms.js";
 import { mountTranslator } from "./translate.js";
 import { connectPage, isRunningAsApp, isTouchApp, scrollToTop, syncTabs } from "./app-shell.js";
+import { endLaunch } from "./launch.js";
 import { PLACE_TEXT, fromPlace, loadPlaces, mountPlacePicker, placeFromPath, placeLink, primaryPlace, readSavedPlace } from "./places.js";
 
 const PAGE_SIZE = 30;
@@ -2048,7 +2049,9 @@ function init() {
   });
   loadAnalytics();
   connectAppShell();
-  openLaunchTarget(launchParams, loadPage());
+  const firstPage = loadPage();
+  openLaunchTarget(launchParams, firstPage);
+  endLaunch(firstPage);
   syncTabs();
 }
 

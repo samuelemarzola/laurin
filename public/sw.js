@@ -38,6 +38,7 @@ const SHELL = [
   "/styles.css",
   "/app.js",
   "/app-shell.js",
+  "/launch.js",
   "/storage-keys.js",
   "/newsrooms.js",
   "/panorama.js",

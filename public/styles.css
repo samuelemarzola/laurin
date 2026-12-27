@@ -6504,6 +6504,81 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   opacity: 0.6;
 }
 
+/* ---------- Launch screen (launch.js) ----------
+   Its first frame is the phone's own launch image: same paper, same logo, same place (LOGO_SHARE in
+   src/cli/generate-splash.ts is the 28vw here). Then the sun sets and rises behind the ridge, and the name
+   comes up below. */
+.launch {
+  display: none;
+}
+
+.is-launching .launch {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  transition: opacity 260ms var(--ease-out);
+  /* If the scripts never arrive the screen still goes away, later than launch.js would ever wait */
+  animation: launch-give-up 1ms linear 5s forwards;
+}
+
+.launch__brand {
+  position: relative;
+  transform: translateY(var(--launch-shift, 0px));
+}
+
+.launch__logo {
+  display: block;
+  /* The cap is for tablets, where 28% of the width would be a poster */
+  width: min(28vw, 10rem);
+  aspect-ratio: 1;
+  transition: transform 260ms var(--ease-out);
+}
+
+/* Outside the flow, so the logo alone is what sits in the centre */
+.launch__name {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  color: var(--ink);
+  font: 800 1.75rem/1 var(--font-wordmark);
+  letter-spacing: -0.04em;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+/* An animation, not a transition: with the typeface already cached the class is there before the first
+   paint, and a transition would have nothing to start from */
+.has-launch-name .launch__name {
+  animation: launch-name 420ms var(--ease-out) 260ms forwards;
+}
+
+.launch.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-launching .launch__sun {
+    animation: launch-sunrise 800ms var(--ease-in-out) 60ms;
+  }
+
+  .launch__name {
+    transform: translate(-50%, 0.5rem);
+  }
+
+  .launch.is-leaving .launch__logo {
+    transform: scale(1.08);
+  }
+}
+
+/* In the logo's own units: 26 of 48 takes the sun, outline included, fully behind the ridge */
+@keyframes launch-sunrise { 40% { transform: translateY(26px); } }
+@keyframes launch-name { to { opacity: 1; transform: translateX(-50%); } }
+@keyframes launch-give-up { to { visibility: hidden; } }
+
 /* ---------- Page transitions in the installed app ----------
    The browser holds the old page until the new one is ready, then moves between the two: no white flash.
    The switch itself (@view-transition) is inline in each <head>: read from this file it can arrive after
