@@ -1601,7 +1601,8 @@ function openSearch() {
   elements.search.hidden = false;
   elements.searchToggle.setAttribute("aria-expanded", "true");
   elements.searchInput.value = state.query;
-  elements.searchInput.focus();
+  // preventScroll: focusing must not scroll the page to the field either
+  elements.searchInput.focus({ preventScroll: true });
   syncTabs();
 }
 
@@ -1711,9 +1712,13 @@ function openNewsTab() {
   return true;
 }
 
-/** The search field sits at the top of the page: go there first, so the keyboard does not cover a jump. */
+/**
+ * In a browser tab the search field sits in the masthead, at the top of the page: go there first, so the
+ * keyboard does not cover a jump. The installed app opens it as a sheet over the screen (styles.css), so the
+ * reader stays where they were.
+ */
 function openSearchTab() {
-  window.scrollTo(0, 0);
+  if (!isTouchApp) window.scrollTo(0, 0);
   openSearch();
   return true;
 }
