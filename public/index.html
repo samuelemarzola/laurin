@@ -67,6 +67,28 @@
       if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
     } catch (error) {}
   </script>
+  <script>
+    // Launch screen (launch.js): only when the installed app opens at its start address on a touch device.
+    // Not when coming back to the home page from another page (there is a referrer) or reloading it (the
+    // session remembers). Here and not in a module: it has to be decided before the first paint.
+    (function () {
+      var isApp = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+      if (!isApp || !matchMedia("(pointer: coarse)").matches) return;
+      if (location.pathname !== "/" || location.search || document.referrer) return;
+      try {
+        if (sessionStorage.getItem("laurin-launched")) return;
+        sessionStorage.setItem("laurin-launched", "1");
+      } catch (error) { return; }
+      var root = document.documentElement;
+      root.classList.add("is-launching");
+      // iPhone centres its image on the whole screen, the page starts below the status bar: move the logo up
+      // by half the difference so it does not jump. A larger difference is a rotated phone, not a status bar.
+      var hidden = screen.height - innerHeight;
+      if (navigator.standalone === true && hidden > 0 && hidden < 120) root.style.setProperty("--launch-shift", -hidden / 2 + "px");
+      // The name waits for its own typeface, so it never appears in a substitute one
+      if (document.fonts) document.fonts.load("800 1em Unbounded", "laurin").then(function () { root.classList.add("has-launch-name"); }, function () {});
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css">
   <!-- Inline, not in styles.css: the browser looks for it before the stylesheet has arrived -->
   <style>@media (display-mode: standalone) { @view-transition { navigation: auto; } }</style>
@@ -74,6 +96,23 @@
   <script type="module" src="/app-shell.js" blocking="render"></script>
 </head>
 <body>
+  <!-- Launch screen of the installed app; hidden everywhere else. Same drawing as logo.svg, inline so it is
+       there at the first paint and its sun can move. Decoration only: screen readers go straight to the page. -->
+  <div class="launch" id="launch" aria-hidden="true">
+    <div class="launch__brand">
+      <svg class="launch__logo" viewBox="0 0 48 48" focusable="false">
+        <defs><clipPath id="launch-tile"><rect x="4" y="4" width="40" height="40" rx="12"/></clipPath></defs>
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="#FF5FA2"/>
+        <g clip-path="url(#launch-tile)">
+          <circle class="launch__sun" cx="33" cy="16" r="5" fill="#D7FF3D" stroke="#111110" stroke-width="2.2"/>
+          <path d="M-2 46 L10 28 L15 33 L22 15 L26 24 L29 19 L33 27 L50 46 Z" fill="#111110"/>
+        </g>
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="none" stroke="#111110" stroke-width="3"/>
+      </svg>
+      <span class="launch__name" translate="no">laurin</span>
+    </div>
+  </div>
+
   <a class="skip-link" href="#feed" data-i18n="skipToFeed">Vai alle notizie</a>
 
   <section class="marquee" id="marquee" aria-labelledby="marquee-title" hidden>
