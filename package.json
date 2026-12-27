@@ -41,5 +41,15 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "cheerio": {
+      "parse5": "^8.1.1",
+      "css-what": "^8.1.0"
+    },
+    "@fastify/static": {
+      "glob": "^15.0.16"
+    },
+    "esbuild": "^0.28.2"
   }
 }
