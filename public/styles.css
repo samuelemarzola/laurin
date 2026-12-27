@@ -6339,9 +6339,10 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   /* What the bar covers at the bottom of the screen: everything pinned down there sits above it */
   --tab-bar-height: calc(var(--tab-bar-row) + var(--tab-bar-offline) + env(safe-area-inset-bottom, 0px));
   scroll-padding-bottom: var(--tab-bar-height);
-  /* Turns off Android's own pull to refresh, which reloads the whole page, in favour of ours.
-     "contain" and not "none": iPhone keeps its elastic bounce. */
-  overscroll-behavior-y: contain;
+  /* Turns off Android's own pull to refresh, which reloads the whole page, in favour of ours, and iPhone's
+     elastic bounce at the edges: the page stays put and the refresh indicator comes down over it, as in a
+     native app (the owner's choice; "contain" kept the bounce, which pulled the whole page down) */
+  overscroll-behavior-y: none;
 }
 
 .is-app.is-offline {
@@ -6434,7 +6435,8 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) - 2.75rem);
   left: calc(50% - 1.25rem);
-  z-index: 30;
+  /* Over the masthead, the status strip and the search sheet */
+  z-index: 45;
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -6467,6 +6469,25 @@ main:has(> .how-signature:last-child) + .site-footer::after {
 
 .pull.is-refreshing .pull__icon {
   animation: pull-spin 700ms linear infinite;
+}
+
+/* Pulled far enough: letting go now refreshes. The disc turns lime and the arrow pops once, so the threshold
+   is felt, not guessed (scale, not transform, so the arrow keeps its pull rotation) */
+.pull.is-armed,
+.pull.is-refreshing {
+  border-color: var(--c-ink-fixed);
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pull.is-armed .pull__icon {
+    animation: pull-pop 260ms var(--ease-out);
+  }
+}
+
+@keyframes pull-pop {
+  50% { scale: 1.3; }
 }
 
 @keyframes pull-spin {
@@ -6678,5 +6699,45 @@ main:has(> .how-signature:last-child) + .site-footer::after {
 
   .front {
     padding-top: 0.75rem;
+  }
+}
+
+/* ---------- App: search as a sheet over the top ----------
+   In the installed phone app the search does not open inside the masthead: it comes down from the top edge
+   as a sheet in the sky's colour, over the masthead, as native apps do. The field takes the width; the
+   keyboard's own search key replaces the "Cerca" button; "Chiudi" stays at the right. Results arrive in the
+   page below it. Being a fixed layer at the top edge, it also gives iOS the sky for the status bar. */
+.is-app .search:not([hidden]) {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  flex-wrap: nowrap;
+  max-width: none;
+  margin: 0;
+  padding: calc(12px + 0.5rem) max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  border-bottom: var(--stroke) solid var(--c-ink-fixed);
+  background: var(--sky-zenith);
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--c-ink-fixed) 45%, transparent);
+}
+
+.is-app .search .search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.is-app .search .button[type="submit"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-app .search:not([hidden]) {
+    transition: translate var(--dur-enter) var(--ease-out);
+  }
+
+  @starting-style {
+    .is-app .search:not([hidden]) {
+      opacity: 1;
+      translate: 0 -100%;
+    }
   }
 }

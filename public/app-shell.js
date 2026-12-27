@@ -206,8 +206,9 @@ const MIN_REFRESH_MS = 600;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * The listeners are passive and never cancel the touch: scrolling stays with the system, and on iPhone
- * the page keeps its own elastic bounce while the indicator comes down over it.
+ * The listeners are passive and never cancel the touch: scrolling stays with the system. The app turns off
+ * the elastic bounce (overscroll-behavior in styles.css), so the page stays put and the indicator comes
+ * down over it.
  */
 function mountPullToRefresh() {
   const indicator = document.createElement("div");
@@ -228,14 +229,14 @@ function mountPullToRefresh() {
 
   const release = () => {
     start = null;
-    indicator.classList.remove("is-pulling");
+    indicator.classList.remove("is-pulling", "is-armed");
     moveTo(0);
   };
 
   const refresh = async () => {
     start = null;
     isRefreshing = true;
-    indicator.classList.remove("is-pulling");
+    indicator.classList.remove("is-pulling", "is-armed");
     indicator.classList.add("is-refreshing");
     moveTo(PULL_THRESHOLD);
     try {
@@ -264,7 +265,10 @@ function mountPullToRefresh() {
     const wasArmed = distance >= PULL_THRESHOLD;
     indicator.classList.add("is-pulling");
     moveTo(Math.min(PULL_LIMIT, Math.max(0, down * PULL_RESISTANCE)));
-    if (!wasArmed && distance >= PULL_THRESHOLD) tick();
+    const isArmed = distance >= PULL_THRESHOLD;
+    // Lime and a pop once past the threshold (styles.css): letting go now refreshes
+    indicator.classList.toggle("is-armed", isArmed);
+    if (!wasArmed && isArmed) tick();
   }, { passive: true });
 
   document.addEventListener("touchend", () => {

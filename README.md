@@ -103,6 +103,20 @@ Prima di pubblicare imposta `SITE_URL` (l'indirizzo pubblico, senza `/` finale):
 
 Per mettere Laurin online su un hosting web Hostinger (Node.js), con database su Supabase, statistiche GoatCounter e aggiornamento dei feed tramite i cron job di hPanel, segui [docs/deploy-hostinger.md](docs/deploy-hostinger.md).
 
+## Dipendenze e sicurezza
+
+Alcune librerie dirette non hanno ancora una versione che usi le dipendenze corrette. Il blocco `overrides` di `package.json` le forza alla versione sicura:
+
+| Override | Perché | Quando toglierlo |
+| --- | --- | --- |
+| `cheerio` → `parse5` 8, `css-what` 8 | DoS e selettori non validi nelle versioni usate da cheerio 1.2.0 | Quando cheerio le richiede da sé |
+| `@fastify/static` → `glob` 15 | Regole di esclusione aggirabili in glob 14 | Quando `@fastify/static` passa a glob 15 |
+| `esbuild` 0.28 (globale) | Il server di sviluppo di esbuild 0.18 risponde a qualsiasi sito; riguarda solo lo sviluppo. È globale perché npm 10, usato dall'immagine Docker, ignora la forma annidata sotto `drizzle-kit` | Quando drizzle-kit abbandona `@esbuild-kit` |
+
+**Resta aperto `domutils` 3.2.2.** Non va forzato a 4: `css-select` 5, usato da cheerio, chiama `isTag`, che la versione 4 non ha più. `npm audit` direbbe «0 vulnerabilità», ma la lettura dell'HTML smetterebbe di funzionare. Per lo stesso motivo non va lanciato `npm audit fix --force`, che riporta cheerio alla 0.22.
+
+Dopo ogni modifica agli override: `npm ci`, `npm run typecheck`, `npm test`, `npx drizzle-kit check`, `npm run feeds:check` e `docker build .` (la versione di npm nell'immagine è diversa da quella locale).
+
 ## Prossimi passi
 
 Il piano completo, con priorità e metriche, è in [docs/strategia.md](docs/strategia.md). In breve:
