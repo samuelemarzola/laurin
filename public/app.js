@@ -22,7 +22,7 @@ const IMAGE_SIZES = {
   wide: "(min-width: 82rem) 880px, (min-width: 48rem) 64vw, calc(100vw - 32px)",
   medium: "(min-width: 82rem) 440px, (min-width: 48rem) 34vw, calc(100vw - 32px)",
   card: "(min-width: 82rem) 330px, (min-width: 48rem) 33vw, calc(100vw - 32px)",
-  thumb: "96px",
+  thumb: "76px",
 };
 /** Narrower photos are icons or thumbnails: they would look grainy, so the story shows as a text card. */
 const MIN_IMAGE_WIDTH = 200;
@@ -1173,7 +1173,7 @@ function createCard(article, publishedAt, variant) {
   title.lang = article.language;
   title.after(alsoRow(article));
 
-  // Headline lists stay scannable: title and source only
+  // Headline lists stay scannable: title, source and a small photo
   if (variant === "list") summary.remove();
   else {
     summary.textContent = article.summary ?? "";
@@ -1181,7 +1181,7 @@ function createCard(article, publishedAt, variant) {
   }
 
   if (variant === "list") {
-    // Headline lists carry no pictures at all; a placeholder would only add noise
+    fillThumb(media, article);
   } else {
     fillMedia(media, article, IMAGE_SLOT[variant]);
   }
@@ -1232,6 +1232,15 @@ function fillMedia(media, article, slot) {
   const showPlaceholder = () => media.replaceChildren(createPlaceholder(article));
   if (article.imageUrl) media.append(createImage(article, slot, showPlaceholder));
   else showPlaceholder();
+}
+
+/**
+ * The small photo beside a headline. Without one, or if it fails to load, the box goes away and the title
+ * takes the whole row: in a dense list a placeholder would only add noise.
+ */
+function fillThumb(media, article) {
+  if (article.imageUrl) media.append(createImage(article, "thumb", () => media.remove()));
+  else media.remove();
 }
 
 /**
@@ -1495,7 +1504,10 @@ function createTopicRow(article) {
   title.className = "topic__row-title";
   title.lang = article.language;
   title.append(headlineLink("card__link", article));
-  item.append(createMeta(article, publishedAt), title);
+  const thumb = document.createElement("div");
+  thumb.className = "topic__thumb";
+  item.append(createMeta(article, publishedAt), title, thumb);
+  fillThumb(thumb, article);
   return item;
 }
 
