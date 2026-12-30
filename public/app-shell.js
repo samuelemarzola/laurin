@@ -15,7 +15,7 @@
    paint of every page instead of popping in. Keep it small, and free of imports that are not.
    ============================================================ */
 
-import { PLACE_KEY } from "./storage-keys.js";
+import { PLACE_KEY, SKY_KEY } from "./storage-keys.js";
 
 const TEXT = {
   it: { tabs: "Sezioni di Laurin", news: "Notizie", search: "Cerca", place: "Paese", newsrooms: "Redazioni", offline: "Sei offline: vedi le ultime notizie salvate" },
@@ -37,6 +37,11 @@ const ICONS = {
 /** Launched from the home screen, on any device. */
 export function isRunningAsApp() {
   return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+/** iPhone and iPad (iPadOS reports itself as a Mac, but with touch). */
+export function isAppleMobile() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
 /** Launched from the home screen of a phone or tablet: the only case where the shell is active. */
@@ -317,6 +322,69 @@ function nameTransitions() {
   });
 }
 
+/* ---------- iPhone status bar ---------- */
+
+/** Below this difference per channel (of 255) two skies look the same: not worth a repaint of the status bar. */
+const VISIBLE_SKY_STEP = 5;
+
+const colorChannels = (color) => color.match(/\d+/g).slice(0, 3).map(Number);
+
+function looksLike(color, other) {
+  const channels = colorChannels(other);
+  return colorChannels(color).every((value, index) => Math.abs(value - channels[index]) < VISIBLE_SKY_STEP);
+}
+
+/**
+ * iOS 26 ignores theme-color in a home-screen app: it paints the status bar with the opaque fixed element at
+ * the top edge of the page, else with the body's paper, and samples again whenever a fixed element is added
+ * or removed (a strip shown for a moment only flashes: its removal brings the paper back).
+ * So a strip in the sky's colour stays at the top for good: over the sky masthead it cannot be seen, and
+ * elsewhere it is the sky's edge under the status bar, which follows the sky, never the theme or the page.
+ * iOS repaints the bar late and with a fade of its own, so the colour should change as rarely as possible:
+ * every page has the same strip, and a sky that moved by an invisible step keeps the one it has.
+ * A new colour is a new strip, added before the old one leaves, because iOS does not see a colour change on
+ * an element already there. A fixed height (12px, styles.css), not the safe-area inset: with the default status
+ * bar that inset is 0, and WebKit ignores an element with no height.
+ */
+export function tintIosStatusBar(color) {
+  if (!color || !isRunningAsApp() || !isAppleMobile()) return;
+  const old = document.querySelector(".status-tint");
+  const strip = document.createElement("div");
+  strip.className = "status-tint";
+  strip.setAttribute("aria-hidden", "true");
+  strip.style.backgroundColor = color;
+  if (old && looksLike(old.style.backgroundColor, strip.style.backgroundColor)) return;
+  document.body.append(strip);
+  old?.remove();
+}
+
+/** Android's status bar reads theme-color; the legal pages have no such tag of their own. */
+function setThemeColor(color) {
+  if (!document.querySelector('meta[name="theme-color"]')) {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.append(meta);
+  }
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
+}
+
+/**
+ * The installed app has one top on every page: status bar and masthead in the sky the home page last painted in
+ * this session, there from the first frame. styles.css colours the masthead once <html> carries `data-sky`.
+ */
+function wearSavedSky() {
+  try {
+    const sky = JSON.parse(sessionStorage.getItem(SKY_KEY));
+    if (!sky) return;
+    for (const [name, color] of Object.entries(sky.colors)) document.documentElement.style.setProperty(name, color);
+    document.documentElement.dataset.sky = sky.tone;
+    setThemeColor(sky.colors["--sky-zenith"]);
+    tintIosStatusBar(sky.colors["--sky-zenith"]);
+  } catch {
+    // Storage unavailable or unreadable: pages keep their own masthead, the home page paints its sky by itself
+  }
+}
+
 /* ---------- Page progress ----------
    A thin bar at the top that starts the moment a link to another page is tapped, races to about 70% and then
    creeps, until the next page replaces this one. The wait is the same; it feels shorter because the tap is
@@ -358,6 +426,7 @@ registerServiceWorkerAfterLoad();
 
 if (isTouchApp) {
   document.documentElement.classList.add("is-app");
+  wearSavedSky();
   mountTabBar();
   mountPullToRefresh();
   nameTransitions();

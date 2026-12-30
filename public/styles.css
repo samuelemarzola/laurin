@@ -6204,7 +6204,7 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   100% { transform: scale(1); }
 }
 
-/* The strip iOS 26 samples for the status bar of the installed app (see tintIosStatusBar in app.js).
+/* The strip iOS 26 samples for the status bar of the installed app (see tintIosStatusBar in app-shell.js).
    It sits under the masthead's own controls in colour only: same sky, no pointer events. */
 .status-tint {
   position: fixed;
@@ -6540,6 +6540,24 @@ main:has(> .how-signature:last-child) + .site-footer::after {
   position: sticky;
 }
 
+/* One top for the whole app: every page's masthead is the same sky as the home page's and as the status bar
+   above it, so moving between pages changes nothing up there. Its parts draw with these tokens: they take
+   the ink that reads on that sky. Without a known sky (`data-sky`, app-shell.js) a page keeps its own bar. */
+.is-app[data-sky] .masthead:not(:has(+ .panorama)) {
+  --ink: var(--sky-ink-bar);
+  --paper-raised: transparent;
+  --line-strong: color-mix(in srgb, var(--sky-ink-bar) 70%, transparent);
+  border-bottom-color: transparent;
+  background: var(--sky-zenith);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--sky-ink-bar);
+}
+
+.is-app[data-sky] .masthead:not(:has(+ .panorama)) :focus-visible {
+  outline-color: var(--sky-ink-bar);
+}
+
 .is-app .fresh {
   bottom: calc(var(--tab-bar-height) + 0.75rem);
 }
@@ -6647,6 +6665,11 @@ main:has(> .how-signature:last-child) + .site-footer::after {
 
 ::view-transition-new(status-strip) {
   animation: none;
+}
+
+/* Both pages have the strip: cross-fading two equal colours would brighten them halfway */
+::view-transition-old(status-strip) {
+  display: none;
 }
 
 ::view-transition-old(root),
@@ -6777,5 +6800,100 @@ main:has(> .how-signature:last-child) + .site-footer::after {
       opacity: 1;
       translate: 0 -100%;
     }
+  }
+}
+
+/* ---------- One masthead on every inner page ----------
+   Name on the left, way back on the right, one row of one height, with or without the button: from page to
+   page the top of the screen keeps its shape as well as its colour. */
+@media (max-width: 40rem) {
+  .masthead:not(:has(+ .panorama)) .masthead__inner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: calc(2.75rem + 1rem);
+  }
+
+  .is-app .masthead:not(:has(+ .panorama)) .masthead__inner {
+    min-height: calc(2.75rem + 12px + 0.875rem);
+  }
+
+  .masthead:not(:has(+ .panorama)) .masthead__title,
+  .masthead:not(:has(+ .panorama)) .masthead__tools {
+    flex: 0 1 auto;
+    width: auto;
+  }
+
+  .masthead .how-back {
+    white-space: nowrap;
+  }
+}
+
+/* The app's home masthead stays sky while the page scrolls: its name takes the sky's ink, not the theme's */
+.is-app .masthead:has(+ .panorama) .wordmark {
+  color: var(--sky-ink-bar, var(--ink));
+}
+
+/* Narrow phones: the words come first, the photo gives them room */
+@media (max-width: 23rem) {
+  .masthead .how-back {
+    padding-inline: 0.7rem;
+    font-size: 0.8125rem;
+  }
+
+  .card--list {
+    gap: 0.75rem;
+  }
+
+  .card--list .card__media {
+    flex-basis: 3.5rem;
+  }
+
+  .topic__row:has(.topic__thumb) {
+    grid-template-columns: minmax(0, 1fr) 3.5rem;
+    column-gap: 0.75rem;
+  }
+}
+
+/* What the browser keeps, on a phone: each entry becomes a short block instead of three thin columns */
+@media (max-width: 40rem) {
+  .legal__table--stack :is(tbody, tr, td) {
+    display: block;
+  }
+
+  /* Out of sight, still read out by screen readers; the duration carries its own label */
+  .legal__table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .legal__table--stack tr {
+    padding-block: 0.875rem;
+    border-top: 1.5px solid var(--line-control);
+  }
+
+  .legal__table--stack tr:last-child {
+    border-bottom: 1.5px solid var(--line-control);
+  }
+
+  .legal__table--stack td {
+    padding: 0;
+    border: 0;
+  }
+
+  .legal__table--stack td:first-child {
+    font-weight: 700;
+  }
+
+  .legal__table--stack td:last-child {
+    margin-top: 0.25rem;
+    color: var(--ink-soft);
+  }
+
+  .legal__table--stack td:last-child::before {
+    content: attr(data-label) ": ";
   }
 }
