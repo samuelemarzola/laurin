@@ -1,9 +1,21 @@
 import { config } from "../config.js";
+import { hostCooldown, politeFetch } from "./host-cooldown.js";
 
 export type TextFetcher = (url: string) => Promise<string>;
 
-export const fetchText: TextFetcher = async (url) => {
-  const response = await fetch(url, {
+/** For feeds: always asks the server, and records its answer for the requests that wait (host-cooldown.ts). */
+export const fetchText: TextFetcher = (url) =>
+  readText(url, async (address, init) => {
+    const response = await fetch(address, init);
+    hostCooldown.record(address, response);
+    return response;
+  });
+
+/** For pages Laurin can do without (article pages, home pages): skipped while the host is paused after a 429. */
+export const fetchOptionalText: TextFetcher = (url) => readText(url, politeFetch);
+
+async function readText(url: string, request: (url: string, init: RequestInit) => Promise<Response>): Promise<string> {
+  const response = await request(url, {
     headers: {
       "User-Agent": config.userAgent,
       Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
@@ -18,7 +30,7 @@ export const fetchText: TextFetcher = async (url) => {
     throw new Error(`HTTP ${response.status} ${response.statusText} for ${url}`);
   }
   return response.text();
-};
+}
 
 // Node's fetch reports "fetch failed" and hides the useful part (DNS, TLS, timeout) in `cause`
 function describeNetworkError(error: unknown): string {

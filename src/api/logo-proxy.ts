@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { config } from "../config.js";
 import type { Database } from "../db/client.js";
 import { sources } from "../db/schema.js";
+import { politeFetch } from "../ingestion/host-cooldown.js";
 
 const CACHE_TTL_MS = 24 * 60 * 60_000;
 const MAX_LOGO_BYTES = 512 * 1024;
@@ -36,7 +37,7 @@ export async function registerLogoProxy(app: FastifyInstance, db: Database): Pro
       if (!source?.logoUrl || source.logoUrl.startsWith("/")) return reply.code(404).send({ error: "No logo" });
 
       try {
-        const response = await fetch(source.logoUrl, {
+        const response = await politeFetch(source.logoUrl, {
           headers: { "User-Agent": config.userAgent, Accept: "image/*" },
           redirect: "follow",
           signal: AbortSignal.timeout(config.fetchTimeoutMs),

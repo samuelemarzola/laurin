@@ -1,6 +1,7 @@
 import { config } from "../config.js";
 import { attributeOf, findAll, parseHtml } from "./html.js";
-import { fetchText } from "./http.js";
+import { politeFetch } from "./host-cooldown.js";
+import { fetchOptionalText } from "./http.js";
 import { resolveUrl } from "./text.js";
 
 interface IconLink {
@@ -32,7 +33,7 @@ export function extractLogoCandidates(html: string, baseUrl: string): string[] {
 
 async function isReachableImage(url: string): Promise<boolean> {
   try {
-    const response = await fetch(url, {
+    const response = await politeFetch(url, {
       headers: { "User-Agent": config.userAgent },
       redirect: "follow",
       signal: AbortSignal.timeout(config.fetchTimeoutMs),
@@ -46,7 +47,7 @@ async function isReachableImage(url: string): Promise<boolean> {
 }
 
 export async function findSourceLogo(baseUrl: string): Promise<string | null> {
-  const html = await fetchText(baseUrl).catch(() => "");
+  const html = await fetchOptionalText(baseUrl).catch(() => "");
   for (const candidate of extractLogoCandidates(html, baseUrl)) {
     if (await isReachableImage(candidate)) return candidate;
   }
