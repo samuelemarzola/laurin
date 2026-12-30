@@ -400,12 +400,22 @@ function filtersUrl() {
   return query ? `${location.pathname}?${query}` : location.pathname;
 }
 
+/** The filters in the address when the stories on screen were asked for. */
+let shownSearch = location.search;
+
 function writeFiltersToUrl() {
   const next = filtersUrl();
   if (next !== `${location.pathname}${location.search}`) history.pushState(null, "", next);
+  shownSearch = location.search;
 }
 
+/**
+ * Back and Forward between filters. A link to a section of this page (#newsrooms, #today) fires `popstate` too:
+ * with the same filters there is nothing to reload, and emptying the page would stop its scroll halfway.
+ */
 function applyFiltersFromHistory() {
+  if (location.search === shownSearch) return;
+  shownSearch = location.search;
   if (!readFiltersFromUrl()) {
     state.language = "";
     state.selectedSources.clear();
@@ -1936,7 +1946,8 @@ function skyColor() {
   return getComputedStyle(document.documentElement).getPropertyValue("--sky-zenith").trim();
 }
 
-let tintedSky = "";
+/** index.html may have put the strip there already, in the sky of the last visit in this session. */
+let tintedSky = document.querySelector(".status-tint")?.style.backgroundColor ?? "";
 
 /** The installed iPhone app keeps the sky's colour in its status bar, at the top of the page and below it. */
 function syncIosStatusBar() {
@@ -2089,6 +2100,7 @@ function init() {
   // A shared link wins over this browser's saved filters; otherwise the URL is aligned to them
   if (readFiltersFromUrl()) saveFiltersToStorageOnly();
   else history.replaceState(null, "", filtersUrl());
+  shownSearch = location.search;
 
   for (const button of elements.languageButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.lang === state.language));

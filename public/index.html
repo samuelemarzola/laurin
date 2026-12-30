@@ -68,6 +68,18 @@
     } catch (error) {}
   </script>
   <script>
+    // Back on the home page: the sky panorama.js last painted in this session (SKY_KEY in storage-keys.js), before
+    // the first paint, so the top of the screen does not start from another blue and fade
+    try {
+      var savedSky = JSON.parse(sessionStorage.getItem("laurin-sky"));
+      if (savedSky) {
+        for (var skyName in savedSky.colors) document.documentElement.style.setProperty(skyName, savedSky.colors[skyName]);
+        document.documentElement.dataset.sky = savedSky.tone;
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = savedSky.colors["--sky-zenith"]; });
+      }
+    } catch (error) {}
+  </script>
+  <script>
     // Launch screen (launch.js): only when the installed app opens at its start address on a touch device.
     // Not when coming back to the home page from another page (there is a referrer) or reloading it (the
     // session remembers). Here and not in a module: it has to be decided before the first paint.
@@ -108,6 +120,19 @@
   <script type="module" src="/app-shell.js" blocking="render"></script>
 </head>
 <body>
+  <script>
+    // The strip iOS reads for the status bar of the installed app (tintIosStatusBar in app.js), there from the
+    // first frame when the sky is already known. Only iPhone and iPad have navigator.standalone.
+    (function () {
+      var sky = document.documentElement.style.getPropertyValue("--sky-zenith");
+      if (navigator.standalone !== true || !sky) return;
+      var strip = document.createElement("div");
+      strip.className = "status-tint";
+      strip.setAttribute("aria-hidden", "true");
+      strip.style.background = sky;
+      document.body.append(strip);
+    })();
+  </script>
   <!-- Launch screen of the installed app; hidden everywhere else. Same drawing as logo.svg, inline so it is
        there at the first paint and its sun can move. Decoration only: screen readers go straight to the page. -->
   <div class="launch" id="launch" aria-hidden="true">

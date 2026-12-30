@@ -6,6 +6,8 @@
    The colour follows the clock only; one sentence tells what the mountain is doing.
    ============================================================ */
 
+import { SKY_KEY } from "./storage-keys.js";
+
 const BOLZANO = { lat: 46.4983, lon: 11.3548 };
 const RAD = Math.PI / 180;
 const DAY_MINUTES = 24 * 60;
@@ -186,25 +188,43 @@ function inkOn(background) {
   return (1.05 / (l + 0.05)) >= ((l + 0.05) / (luminance(INK) + 0.05)) ? LIGHT : INK;
 }
 
+/**
+ * Gives the page its sky, and keeps it for the session: coming back to the home page, index.html paints it from
+ * the first frame. Without it the top of the screen started from the default blue and faded to the real sky.
+ */
+function applySky(sky) {
+  const root = document.documentElement;
+  for (const [name, color] of Object.entries(sky.colors)) root.style.setProperty(name, color);
+  root.dataset.sky = sky.tone;
+  try {
+    sessionStorage.setItem(SKY_KEY, JSON.stringify(sky));
+  } catch {
+    // Storage unavailable: the next visit fades in from the default blue
+  }
+}
+
 function paint(scene, date) {
   const altitude = sunAltitude(date);
   const { high, horizon } = skyAt(altitude);
   // One sky from the top of the masthead down to the ridge: zenith, then the upper sky leaning toward the horizon
   const upper = mix(high, horizon, 0.35);
-  const page = document.documentElement.style;
-  page.setProperty("--sky-zenith", high);
-  page.setProperty("--sky-high", upper);
-  page.setProperty("--sky-horizon", horizon);
+  const barInk = inkOn(high);
+  applySky({
+    tone: barInk === LIGHT ? "dark" : "light",
+    colors: {
+      "--sky-zenith": high,
+      "--sky-high": upper,
+      "--sky-horizon": horizon,
+      // The name and the date take the ink that reads on the sky right behind them
+      "--sky-ink": inkOn(mix(upper, horizon, 0.3)),
+      "--sky-ink-date": inkOn(mix(high, upper, 0.6)),
+      // The masthead sits on the zenith: it needs to know whether that sky is dark, for its rings and active pill
+      "--sky-ink-bar": barInk,
+    },
+  });
   // Distant rock: the sky near the horizon, a touch denser
   scene.far.style.fill = mix(mix(upper, horizon, 0.6), "#1B2140", 0.22);
   scene.stars.style.opacity = smooth(-5, -11, altitude).toFixed(3);
-  // The name and the date take the ink that reads on the sky right behind them
-  page.setProperty("--sky-ink", inkOn(mix(upper, horizon, 0.3)));
-  page.setProperty("--sky-ink-date", inkOn(mix(high, upper, 0.6)));
-  // The masthead sits on the zenith: it needs to know whether that sky is dark, for its rings and active pill
-  const barInk = inkOn(high);
-  page.setProperty("--sky-ink-bar", barInk);
-  document.documentElement.dataset.sky = barInk === LIGHT ? "dark" : "light";
   return altitude;
 }
 

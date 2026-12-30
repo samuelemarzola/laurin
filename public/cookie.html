@@ -39,7 +39,7 @@
   </header>
 
   <main class="legal wrap" id="contenuto">
-    <p class="legal__kicker">Aggiornato al 6 dicembre 2026</p>
+    <p class="legal__kicker">Aggiornato al 30 dicembre 2026</p>
     <h1 class="legal__title">Cookie policy</h1>
     <p class="legal__lead">Laurin non usa cookie: né tecnici, né di statistica, né di profilazione, né di terze parti. Per questo non c’è nessun banner che chiede il consenso.</p>
     <nav class="legal__nav" aria-label="Altre informazioni legali">
@@ -55,17 +55,32 @@
 
     <section>
       <h2>2. Memoria locale per le tue preferenze</h2>
-      <p>Per ricordare le scelte che fai sul sito, Laurin usa la memoria locale del browser (<em>localStorage</em>), che non viene mai inviata al server:</p>
+      <p>Per ricordare le scelte che fai sul sito, Laurin usa la memoria locale del browser (<em>localStorage</em>). Resta sul tuo dispositivo; lingua, testate e paese scelti fanno parte della richiesta al server solo per farti arrivare le notizie giuste:</p>
       <div class="legal__table-wrap">
         <table class="legal__table">
           <thead><tr><th scope="col">Nome</th><th scope="col">Cosa contiene</th><th scope="col">Durata</th></tr></thead>
           <tbody>
             <tr><td><code>theme</code></td><td>Tema chiaro o scuro scelto con il pulsante in alto</td><td>Finché non lo cancelli</td></tr>
             <tr><td><code>news-filters</code></td><td>Lingua e testate selezionate nei filtri</td><td>Finché non lo cancelli</td></tr>
+            <tr><td><code>laurin-place</code></td><td>Il paese scelto in «Il tuo paese»</td><td>Finché non lo togli o lo cancelli</td></tr>
+            <tr><td><code>laurin-translate</code></td><td>Se hai attivato la traduzione dei titoli</td><td>Finché non la disattivi o lo cancelli</td></tr>
+            <tr><td><code>install-dismissed</code></td><td>Che hai già chiuso l’invito a installare Laurin, o che l’hai installato</td><td>Finché non lo cancelli</td></tr>
           </tbody>
         </table>
       </div>
       <p>Si tratta di strumenti strettamente necessari a fornire una funzione che chiedi tu, per cui non serve il consenso (art. 122 del Codice privacy, d.lgs. 196/2003). Puoi cancellarli dalle impostazioni del browser, alla voce che gestisce i dati dei siti.</p>
+      <p>Il browser conserva anche alcuni dati tecnici, che non dicono chi sei e non vengono inviati al server:</p>
+      <div class="legal__table-wrap">
+        <table class="legal__table">
+          <thead><tr><th scope="col">Nome</th><th scope="col">Cosa contiene</th><th scope="col">Durata</th></tr></thead>
+          <tbody>
+            <tr><td><code>laurin-sky</code></td><td>Il colore del cielo in cima alla home, per ritrovarlo uguale quando ci torni</td><td>Fino alla chiusura della scheda o dell’app</td></tr>
+            <tr><td><code>laurin-last-path</code></td><td>L’ultima pagina di Laurin aperta, per animare il passaggio alla successiva nell’app</td><td>Fino alla chiusura dell’app</td></tr>
+            <tr><td><code>laurin-launched</code></td><td>Che la schermata di avvio dell’app è già comparsa</td><td>Fino alla chiusura dell’app</td></tr>
+            <tr><td><code>laurin-shell</code>, <code>laurin-places</code>, <code>laurin-data</code></td><td>Una copia delle pagine e delle ultime notizie viste, per aprire Laurin in fretta e anche senza rete</td><td>Finché non vengono sostituite da quelle nuove o non le cancelli</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section>
@@ -85,7 +100,7 @@
 
     <section class="legal__de" lang="de" aria-labelledby="de-title">
       <h2 id="de-title">Cookie-Richtlinie – Kurzfassung</h2>
-      <p>Laurin setzt keine Cookies. Im localStorage deines Browsers werden nur deine Einstellungen gespeichert (<code>theme</code> für das Design, <code>news-filters</code> für Sprache und Quellen); sie werden nie an den Server gesendet und sind technisch notwendig. Die Besuchsstatistik mit GoatCounter funktioniert ohne Cookies und ohne Speicherung der IP-Adresse; bei „Do Not Track“ oder „Global Privacy Control“ wird sie gar nicht geladen. Auf den Seiten der Medien gelten deren eigene Cookie-Richtlinien.</p>
+      <p>Laurin setzt keine Cookies. Im localStorage deines Browsers werden deine Einstellungen gespeichert (<code>theme</code> für das Design, <code>news-filters</code> für Sprache und Quellen, <code>laurin-place</code> für deinen Ort, <code>laurin-translate</code> für die Übersetzung der Titel, <code>install-dismissed</code> für den geschlossenen Installationshinweis); sie sind technisch notwendig. Sprache, Quellen und Ort sind nur Teil der Anfrage an den Server, damit du die passenden Nachrichten bekommst. Dazu kommen technische Daten, die nicht verraten, wer du bist, und nicht an den Server gesendet werden: bis zum Schließen des Tabs oder der App <code>laurin-sky</code> (Himmelsfarbe), <code>laurin-last-path</code> (zuletzt geöffnete Seite) und <code>laurin-launched</code> (Startbildschirm bereits gezeigt); außerdem eine Kopie der Seiten und der zuletzt gesehenen Nachrichten, damit Laurin schnell und auch ohne Netz öffnet. Die Besuchsstatistik mit GoatCounter funktioniert ohne Cookies und ohne Speicherung der IP-Adresse; bei „Do Not Track“ oder „Global Privacy Control“ wird sie gar nicht geladen. Auf den Seiten der Medien gelten deren eigene Cookie-Richtlinien.</p>
       <p>Maßgeblich ist die italienische Fassung.</p>
     </section>
   </main>

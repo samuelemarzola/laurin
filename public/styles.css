@@ -6639,10 +6639,14 @@ main:has(> .how-signature:last-child) + .site-footer::after {
    The switch itself (@view-transition) is inline in each <head>: read from this file it can arrive after
    the browser has decided, and the transition is dropped. app-shell.js names the direction; without a name (or on a desktop install) the pages cross-fade. */
 @media (display-mode: standalone) {
-  /* The strip behind the clock does not travel with the page */
-  body::before {
+  /* The sky strip under the clock does not travel with the page, nor fade in: it is there at once */
+  .status-tint {
     view-transition-name: status-strip;
   }
+}
+
+::view-transition-new(status-strip) {
+  animation: none;
 }
 
 ::view-transition-old(root),
