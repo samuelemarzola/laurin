@@ -8,6 +8,7 @@
    - pull to refresh, which iPhone does not offer to installed apps;
    - a direction for the transition between pages (deeper slides in, back slides out);
    - a line above the tabs while the phone is offline.
+   On every page, app or not, it also shows the page progress and registers the service worker (pwa.js).
 
    Everything it styles hangs from the `is-app` class on <html> (section "App shell" in styles.css).
    The script is render-blocking (blocking="render" in each <head>), so the bar is there from the first
@@ -88,18 +89,15 @@ function isPlaceInView() {
   return top <= middle && bottom >= middle;
 }
 
-/** Keeps the lit tab in step with the scroll on the home page, at most once per frame. */
+/**
+ * Keeps the lit tab in step with the scroll on the home page. The observed area is the middle line of the
+ * screen (both margins at -50%), so the browser calls back only when the section crosses it: measuring the
+ * section on every frame would cost time exactly while the page is moving.
+ */
 function followScroll() {
-  if (location.pathname !== "/") return;
-  let queued = false;
-  window.addEventListener("scroll", () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      syncTabs();
-    });
-  }, { passive: true });
+  const place = document.getElementById("place");
+  if (location.pathname !== "/" || !place) return;
+  new IntersectionObserver(syncTabs, { rootMargin: "-50% 0px" }).observe(place);
 }
 
 /** The tab the reader is in, or undefined on pages that belong to none (privacy, legal notes…). */
@@ -348,7 +346,15 @@ function mountPageProgress() {
   window.addEventListener("pageshow", () => bar.classList.remove("is-loading"));
 }
 
+/** After the load event: neither this download nor the worker's own delays the first stories. */
+function registerServiceWorkerAfterLoad() {
+  const register = async () => (await import("./pwa.js")).registerServiceWorker();
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register, { once: true });
+}
+
 mountPageProgress();
+registerServiceWorkerAfterLoad();
 
 if (isTouchApp) {
   document.documentElement.classList.add("is-app");

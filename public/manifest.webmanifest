@@ -17,8 +17,14 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "screenshots": [
+    { "src": "/icons/screenshots/phone-home.png", "sizes": "824x1830", "type": "image/png", "form_factor": "narrow", "label": "Le notizie di tutte le redazioni, in tre lingue" },
+    { "src": "/icons/screenshots/phone-place.png", "sizes": "824x1830", "type": "image/png", "form_factor": "narrow", "label": "Le notizie del tuo paese" },
+    { "src": "/icons/screenshots/phone-newsrooms.png", "sizes": "824x1830", "type": "image/png", "form_factor": "narrow", "label": "Le redazioni dell'Alto Adige" },
+    { "src": "/icons/screenshots/desktop-how-it-works.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Come funziona Laurin" }
+  ],
   "shortcuts": [
-    { "name": "Cerca tra le notizie", "short_name": "Cerca", "url": "/?cerca=1", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Le redazioni", "url": "/redazioni.html", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Cerca tra le notizie", "short_name": "Cerca", "url": "/?cerca=1", "icons": [{ "src": "/icons/shortcut-search.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Le redazioni", "url": "/redazioni.html", "icons": [{ "src": "/icons/shortcut-newsrooms.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

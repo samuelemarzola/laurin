@@ -92,6 +92,18 @@
   <link rel="stylesheet" href="/styles.css">
   <!-- Inline, not in styles.css: the browser looks for it before the stylesheet has arrived -->
   <style>@media (display-mode: standalone) { @view-transition { navigation: auto; } }</style>
+  <!-- What the scripts import, asked for together with them: the browser would discover each one only after
+       reading the file that names it, a round trip at a time. src/pwa.test.ts keeps the list complete. -->
+  <link rel="modulepreload" href="/app.js">
+  <link rel="modulepreload" href="/storage-keys.js">
+  <link rel="modulepreload" href="/launch.js">
+  <link rel="modulepreload" href="/newsrooms.js">
+  <link rel="modulepreload" href="/places.js">
+  <link rel="modulepreload" href="/panorama.js">
+  <link rel="modulepreload" href="/pwa.js">
+  <link rel="modulepreload" href="/rosengarten.js">
+  <link rel="modulepreload" href="/today.js">
+  <link rel="modulepreload" href="/translate.js">
   <!-- Render-blocking on purpose: in the installed app the tab bar must be there from the first paint -->
   <script type="module" src="/app-shell.js" blocking="render"></script>
 </head>
@@ -211,6 +223,9 @@
         <div class="skeleton__row"><div class="skeleton__line skeleton__line--short"></div><div class="skeleton__line"></div></div>
       </div>
     </div>
+
+    <!-- Shown by app.js when the stories come from the phone because the network did not deliver them -->
+    <p class="saved-note wrap" id="saved-note" role="status" hidden></p>
 
     <p class="intro wrap" id="intro">
       <span class="intro__text" data-i18n="introText">Le notizie di tutte le redazioni dell’Alto Adige, in un posto solo. Ogni titolo ti porta alla fonte: leggila lì, è così che il giornalismo locale vive.</span>

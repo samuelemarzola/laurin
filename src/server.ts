@@ -10,6 +10,9 @@ import { sourceSeeds } from "./db/seed-data.js";
 import { registerApiRoutes } from "./api/routes.js";
 import { createJobRunner, startScheduler } from "./scheduler/jobs.js";
 import { registerCronRoutes } from "./api/cron-routes.js";
+import { registerServiceWorkerRoute } from "./api/service-worker.js";
+
+const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 
 async function main(): Promise<void> {
   const app = Fastify({
@@ -29,11 +32,13 @@ async function main(): Promise<void> {
   await registerApiRoutes(app, db);
   const jobs = createJobRunner(db, app.log);
   await registerCronRoutes(app, jobs, config.cronSecret);
+  await registerServiceWorkerRoute(app, PUBLIC_DIR);
   await app.register(fastifyStatic, {
-    root: path.resolve(process.cwd(), "public"),
+    root: PUBLIC_DIR,
     // Fonts never change under the same name; pages, styles and scripts revalidate via ETag. no-cache is
-    // written out (not left to the default max-age=0) because Hostinger's CDN turned the default into a week,
-    // and phones kept last week's styles after a deploy.
+    // written out (not left to the default max-age=0) so that a CDN in between revalidates too. On Hostinger this
+    // does not run: its web server answers for public/ by itself, with a week of cache. What must be fresh
+    // there either comes from a Node route or is asked with ?v= (see api/service-worker.ts).
     setHeaders: (response, filePath) => {
       const immutable = filePath.includes(`${path.sep}fonts${path.sep}`);
       response.header("cache-control", immutable ? "public, max-age=31536000, immutable" : "no-cache");

@@ -1460,6 +1460,12 @@ h2 {
 .skeleton__line--title { height: clamp(2rem, 4vw, 3.4rem); }
 .skeleton__line--mid { width: 65%; }
 
+/* The launch screen covers the placeholders: no need to repaint them while the stories are loading */
+.is-launching .skeleton__block,
+.is-launching .skeleton__line {
+  animation: none;
+}
+
 @keyframes shimmer {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
@@ -3267,6 +3273,18 @@ a.button {
 }
 
 .intro[hidden] {
+  display: none;
+}
+
+/* The age of the news when they come from the phone (see "News saved on the phone" in app.js) */
+.saved-note {
+  margin-block: 0.75rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.saved-note[hidden] {
   display: none;
 }
 

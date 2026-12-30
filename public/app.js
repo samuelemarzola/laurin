@@ -5,6 +5,7 @@ import { NEWSROOM_TEXT, createLogo, fillNewsroomCount, createNewsroom, initials,
 import { mountTranslator } from "./translate.js";
 import { connectPage, isRunningAsApp, isTouchApp, scrollToTop, syncTabs } from "./app-shell.js";
 import { endLaunch } from "./launch.js";
+import { isUpdateReady } from "./pwa.js";
 import { PLACE_TEXT, fromPlace, loadPlaces, mountPlacePicker, placeFromPath, placeLink, primaryPlace, readSavedPlace } from "./places.js";
 
 const PAGE_SIZE = 30;
@@ -80,7 +81,6 @@ const translations = {
     shareSite: "Condividi Laurin",
     shareText: "Le notizie dell'Alto Adige da tutte le redazioni locali, in un posto solo.",
     linkCopied: "Link copiato",
-    clearTopic: "Mostra tutti i temi",
     missionTitle: "Dietro ogni titolo c'è qualcuno che è andato a vedere",
     missionBody: "Laurin mette in un unico posto il lavoro di tutte le redazioni dell'Alto Adige, perché chi ci vive, soprattutto chi è giovane, sappia cosa succede nella sua città, nella sua valle, nel suo comune. Nessuna notizia viene riscritta: ognuna si legge sul sito di chi l'ha scritta.",
     pledge1Title: "Leggi alla fonte.",
@@ -109,6 +109,7 @@ const translations = {
     clearLanguage: "Mostra tutte le lingue",
     clearSources: "Mostra tutte le fonti",
     loadError: "Le notizie non si sono caricate. Controlla la connessione e riprova.",
+    savedNews: (when) => `Le ultime notizie non arrivano: vedi quelle salvate (${when}).`,
     retry: "Riprova",
     endOfFeed: "Fine. Sei in pari con tutto quello che è uscito negli ultimi giorni.",
     freshStories: (count) => (count === 1 ? "1 notizia fresca" : `${count} notizie fresche`),
@@ -183,7 +184,6 @@ const translations = {
     shareSite: "Laurin teilen",
     shareText: "Südtirols Nachrichten aus allen lokalen Redaktionen an einem Ort.",
     linkCopied: "Link kopiert",
-    clearTopic: "Alle Themen anzeigen",
     missionTitle: "Hinter jeder Schlagzeile steht jemand, der hingeschaut hat",
     missionBody: "Laurin bringt die Arbeit aller Redaktionen Südtirols an einen Ort, damit alle, die hier leben, vor allem die Jungen, wissen, was in ihrer Stadt, ihrem Tal, ihrer Gemeinde passiert. Nichts wird umgeschrieben: Jede Nachricht liest du auf der Seite derer, die sie geschrieben haben.",
     pledge1Title: "Lies an der Quelle.",
@@ -212,6 +212,7 @@ const translations = {
     clearLanguage: "Alle Sprachen anzeigen",
     clearSources: "Alle Quellen anzeigen",
     loadError: "Die Nachrichten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
+    savedNews: (when) => `Neue Nachrichten kommen gerade nicht an: Du siehst den gespeicherten Stand (${when}).`,
     retry: "Erneut versuchen",
     endOfFeed: "Das war alles. Du bist bei allem aus den letzten Tagen auf dem Laufenden.",
     freshStories: (count) => (count === 1 ? "1 frische Meldung" : `${count} frische Meldungen`),
@@ -300,6 +301,7 @@ const elements = {
   groups: document.getElementById("feed-groups"),
   skeleton: document.getElementById("feed-skeleton"),
   status: document.getElementById("feed-status"),
+  savedNote: document.getElementById("saved-note"),
   announcer: document.getElementById("feed-announcer"),
   loadMore: document.getElementById("load-more"),
   fresh: document.getElementById("fresh"),
@@ -325,6 +327,8 @@ const state = {
   nextCursor: null,
   lastDayKey: null,
   newestPublishedAt: null,
+  /** When the server had given the oldest stored answer on screen; null while everything is fresh */
+  savedAt: null,
   requestId: 0,
 };
 
@@ -420,6 +424,17 @@ async function fetchJson(url) {
   const response = await fetch(url, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
+}
+
+/** Set by the service worker on an answer that comes from the phone because the network did not deliver. */
+const SAVED_AT_HEADER = "x-laurin-saved-at";
+
+/** Stories, plus the moment they were saved when they are not fresh (null when they are). */
+async function fetchArticles(url) {
+  const response = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const savedAt = response.headers.has(SAVED_AT_HEADER) ? new Date(response.headers.get(SAVED_AT_HEADER)) : null;
+  return { page: await response.json(), savedAt };
 }
 
 function announce(message) {
@@ -548,6 +563,7 @@ function reloadFeed() {
   state.nextCursor = null;
   state.lastDayKey = null;
   state.newestPublishedAt = null;
+  state.savedAt = null;
   elements.groups.replaceChildren();
   elements.fresh.hidden = true;
   autoPagesLeft = AUTO_PAGES;
@@ -569,16 +585,19 @@ async function loadPage() {
   if (isFirstPage) setLoadingSkeleton(true);
 
   try {
+    const isReadingList = Boolean(state.topic || state.query);
+    // The topics do not depend on the first page: asked together, they are there one round trip sooner
+    const topicPages = isFirstPage && !isReadingList ? requestTopics() : null;
     // Place names and outlet logos arrive in parallel: cards need both (town tag, image placeholder)
-    const [page] = await Promise.all([fetchJson(buildArticlesUrl()), placesReady, requestSources().catch(() => null)]);
+    const [{ page, savedAt }] = await Promise.all([fetchArticles(buildArticlesUrl()), placesReady, requestSources().catch(() => null)]);
     if (requestId !== state.requestId) return;
+    noteSavedAt(savedAt);
 
     let items = groupStories(page.items);
     if (isFirstPage) {
       state.newestPublishedAt = items[0]?.publishedAt ?? null;
       renderTopicFilter();
       renderPlaceHeadings();
-      const isReadingList = Boolean(state.topic || state.query);
       elements.intro.hidden = isReadingList;
       // CSS hides the home-page sections (weather, your town, the newsrooms) so the list comes right after the sources
       document.documentElement.toggleAttribute("data-reading-list", isReadingList);
@@ -589,9 +608,13 @@ async function loadPage() {
         elements.place.hidden = true;
       } else {
         items = renderFront(items);
+        // The front takes the placeholders' place in the same frame, and is on screen before the rest is built
+        setLoadingSkeleton(false);
         mountPlaceSection();
+        await nextPaint();
         // Topics come first so the stream below can leave out what they already show
-        await loadTopics(requestId);
+        await renderTopics(topicPages, requestId);
+        await nextPaint();
         if (requestId !== state.requestId) return;
       }
     }
@@ -600,6 +623,7 @@ async function loadPage() {
     state.nextCursor = page.nextCursor;
     elements.loadMore.hidden = !page.nextCursor;
     renderStatus(page);
+    renderSavedNote();
     if (page.items.length > 0) announce(text.loadedCount(page.items.length));
   } catch {
     if (requestId !== state.requestId) return;
@@ -614,6 +638,16 @@ async function loadPage() {
   }
 }
 
+/**
+ * Lets the browser draw what is ready and answer a tap before the next piece of work. The home page is
+ * hundreds of elements: built in one go they would freeze a slower phone for a moment.
+ * A hidden page draws nothing and never gets its frame, so there it goes straight on.
+ */
+function nextPaint() {
+  if (document.hidden) return Promise.resolve();
+  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+}
+
 function setLoadMoreBusy(isBusy) {
   elements.loadMore.disabled = isBusy;
   elements.loadMore.setAttribute("aria-busy", String(isBusy));
@@ -623,6 +657,33 @@ function setLoadMoreBusy(isBusy) {
 function endFirstLoad() {
   if (!document.documentElement.classList.contains("is-first-load")) return;
   setTimeout(() => document.documentElement.classList.remove("is-first-load"), 600);
+}
+
+/* ---------- News saved on the phone ---------- */
+
+/** After showing saved news, how soon to ask again whether the network is back. */
+const SAVED_RETRY_MS = 10_000;
+
+/** Several answers make a page: its age is that of the oldest one. */
+function noteSavedAt(savedAt) {
+  if (savedAt && (!state.savedAt || savedAt < state.savedAt)) state.savedAt = savedAt;
+}
+
+/** Old news are never shown as if they were new: a line above them says when they were saved. */
+function renderSavedNote() {
+  elements.savedNote.hidden = !state.savedAt;
+  if (!state.savedAt) return;
+  const isKnown = !Number.isNaN(state.savedAt.getTime());
+  elements.savedNote.textContent = text.savedNews(isKnown ? formatClock(state.savedAt) : "?");
+  retryWhileSaved();
+}
+
+let savedRetry;
+
+/** One attempt at a time, until the news on screen are fresh again: the reader should not have to ask. */
+function retryWhileSaved() {
+  clearTimeout(savedRetry);
+  savedRetry = setTimeout(checkForFreshStories, SAVED_RETRY_MS);
 }
 
 /* ---------- Status: end, empty, error ---------- */
@@ -1083,7 +1144,7 @@ function appendDayGroup(date) {
   heading.className = "day__title";
   heading.textContent = formatDay(date);
   dateLabel.className = "day__date";
-  dateLabel.textContent = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(date);
+  dateLabel.textContent = FORMATS.fullDate.format(date);
   blocks.className = "day__blocks";
 
   head.append(heading, dateLabel);
@@ -1228,7 +1289,7 @@ function fillMeta(meta, article, publishedAt, { logo = true } = {}) {
   // No publisher date: showing "5 min fa" would be invented, so the time is left out
   if (article.publishedAtEstimated) return time.remove();
   time.dateTime = article.publishedAt;
-  time.title = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short" }).format(publishedAt);
+  time.title = FORMATS.dateTime.format(publishedAt);
   time.textContent = formatTime(publishedAt);
 }
 
@@ -1280,11 +1341,14 @@ function topicName(topic) {
   return text[`topic_${topic}`] ?? topic;
 }
 
-/** One request per topic, in parallel; stories already on the front (or in another topic) are skipped. */
-async function loadTopics(requestId) {
-  const results = await Promise.allSettled(
-    TOPICS.map((topic) => fetchJson(buildArticlesUrl(null, { topic, limit: 16 }))),
-  );
+/** One request per topic, in parallel. Never rejects: a topic that fails is simply left out. */
+function requestTopics() {
+  return Promise.allSettled(TOPICS.map((topic) => fetchArticles(buildArticlesUrl(null, { topic, limit: 16 }))));
+}
+
+/** The topic columns; stories already on the front (or in another topic) are skipped. */
+async function renderTopics(topicPages, requestId) {
+  const results = await topicPages;
   if (requestId !== state.requestId) return;
 
   const shownWords = stories.filter((story) => story.shown).map((story) => story.words);
@@ -1305,8 +1369,9 @@ async function loadTopics(requestId) {
   TOPICS.forEach((topic, index) => {
     const result = results[index];
     if (result.status !== "fulfilled") return;
+    noteSavedAt(result.value.savedAt);
     // Several outlets often cover the same story: one telling per column, or "HC Bozen" fills two of five rows
-    const fresh = distinctStories(result.value.items.filter((article) => !article.publishedAtEstimated && !isRepeat(article)));
+    const fresh = distinctStories(result.value.page.items.filter((article) => !article.publishedAtEstimated && !isRepeat(article)));
     // "Attorno a te": stories naming a South Tyrolean place come first, newest first within each group
     const pool = topic === "mondo" ? fresh : [...fresh.filter((article) => article.local), ...fresh.filter((article) => !article.local)];
     const count = topic === "mondo" ? WORLD_STORIES : TOPIC_STORIES;
@@ -1469,17 +1534,6 @@ function renderTopicFilter() {
 }
 
 /* ---------- Installable app ---------- */
-
-/**
- * sw.js makes Laurin installable and keeps the last news readable offline. Registered after the page has
- * loaded, so it never competes with the first stories for the network.
- */
-function registerServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
-  const register = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
-  if (document.readyState === "complete") register();
-  else window.addEventListener("load", register, { once: true });
-}
 
 /**
  * Install invitation.
@@ -1677,10 +1731,17 @@ function refreshClocks() {
 async function checkForFreshStories() {
   if (document.hidden || !state.newestPublishedAt) return;
   try {
-    const page = await fetchJson(buildArticlesUrl(null));
+    const { page, savedAt } = await fetchArticles(buildArticlesUrl(null));
+    // Still no network: a stored answer has nothing new to offer
+    if (savedAt) return retryWhileSaved();
     const newest = new Date(state.newestPublishedAt);
     const freshCount = page.items.filter((article) => new Date(article.publishedAt) > newest).length;
-    if (freshCount === 0) return;
+    if (freshCount === 0) {
+      // The network is back and the saved news are still the latest ones
+      state.savedAt = null;
+      renderSavedNote();
+      return;
+    }
 
     elements.fresh.querySelector(".fresh__count").textContent = text.freshStories(freshCount);
     if (elements.fresh.hidden) announce(text.freshStories(freshCount));
@@ -1690,10 +1751,27 @@ async function checkForFreshStories() {
   }
 }
 
+/** After a failed load the page tries again by itself; otherwise it only looks for something new. */
+function onConnectionBack() {
+  if (elements.status.classList.contains("notice--error")) loadPage();
+  else checkForFreshStories();
+}
+
 function showFreshStories() {
   elements.fresh.hidden = true;
   scrollToTop();
-  reloadFeed();
+  refreshPage();
+}
+
+/**
+ * New stories in place, or the whole page when a new version of Laurin is waiting (see pwa.js): the content
+ * is about to change anyway, so the reader does not notice the reload.
+ */
+function refreshPage() {
+  if (!isUpdateReady()) return reloadFeed();
+  location.reload();
+  // Never settles, so the pull-to-refresh disc keeps turning until the new page replaces this one
+  return new Promise(() => {});
 }
 
 /* ---------- Installed app: tabs, refresh, endless stream (see app-shell.js) ---------- */
@@ -1736,7 +1814,7 @@ const TAB_OPENERS = { news: openNewsTab, search: openSearchTab, place: openPlace
 function connectAppShell() {
   connectPage({
     openTab: (id) => TAB_OPENERS[id]?.() ?? false,
-    refresh: reloadFeed,
+    refresh: refreshPage,
   });
   if (isTouchApp) autoLoadStream();
 }
@@ -1768,6 +1846,15 @@ async function openLaunchTarget(params, firstPage) {
 
 /* ---------- Formatting ---------- */
 
+/** Built once: creating a formatter costs far more than using it, and every card needs two or three. */
+const FORMATS = {
+  fullDate: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }),
+  dateTime: new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short" }),
+  weekday: new Intl.DateTimeFormat(locale, { weekday: "long" }),
+  clock: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }),
+  shortDate: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }),
+};
+
 function formatDay(date) {
   const today = new Date();
   const yesterday = new Date(today);
@@ -1775,16 +1862,20 @@ function formatDay(date) {
 
   if (date.toDateString() === today.toDateString()) return text.today;
   if (date.toDateString() === yesterday.toDateString()) return text.yesterday;
-  return new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date);
+  return FORMATS.weekday.format(date);
+}
+
+/** "14:32" today, "25 dic, 14:32" on any other day. */
+function formatClock(date) {
+  const clock = FORMATS.clock.format(date);
+  return date.toDateString() === new Date().toDateString() ? clock : `${FORMATS.shortDate.format(date)}, ${clock}`;
 }
 
 function formatTime(date, withPrefix = false) {
   const minutesAgo = Math.floor((Date.now() - date.getTime()) / 60_000);
   if (minutesAgo < 1) return text.justNow;
   if (minutesAgo < 60) return text.minutesAgo(minutesAgo);
-  const clock = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(date);
-  const isToday = date.toDateString() === new Date().toDateString();
-  const label = isToday ? clock : `${new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date)}, ${clock}`;
+  const label = formatClock(date);
   if (!withPrefix) return label;
   return uiLanguage === "de" ? `um ${label}` : `alle ${label}`;
 }
@@ -2032,6 +2123,7 @@ function init() {
 
   setInterval(refreshClocks, CLOCK_TICK_MS);
   setInterval(checkForFreshStories, FRESH_CHECK_MS);
+  window.addEventListener("online", onConnectionBack);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     refreshClocks();
@@ -2041,7 +2133,6 @@ function init() {
   loadSources().catch(() => (elements.sourcesCount.textContent = ""));
   initPanorama();
   mountToday(document.getElementById("today"), { language: uiLanguage });
-  registerServiceWorker();
   setUpInstallInvitation();
   watchStatusBarColor();
   lockZoomInInstalledApp();
