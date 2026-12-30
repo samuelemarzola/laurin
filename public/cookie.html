@@ -34,7 +34,9 @@
           <span class="wordmark__name">laurin</span>
         </a>
       </p>
-      <a class="button button--quiet" href="/">← Torna alle notizie</a>
+      <div class="masthead__tools">
+        <a class="how-back" href="/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Torna alle notizie</span></a>
+      </div>
     </div>
   </header>
 
@@ -57,27 +59,27 @@
       <h2>2. Memoria locale per le tue preferenze</h2>
       <p>Per ricordare le scelte che fai sul sito, Laurin usa la memoria locale del browser (<em>localStorage</em>). Resta sul tuo dispositivo; lingua, testate e paese scelti fanno parte della richiesta al server solo per farti arrivare le notizie giuste:</p>
       <div class="legal__table-wrap">
-        <table class="legal__table">
+        <table class="legal__table legal__table--stack">
           <thead><tr><th scope="col">Nome</th><th scope="col">Cosa contiene</th><th scope="col">Durata</th></tr></thead>
           <tbody>
-            <tr><td><code>theme</code></td><td>Tema chiaro o scuro scelto con il pulsante in alto</td><td>Finché non lo cancelli</td></tr>
-            <tr><td><code>news-filters</code></td><td>Lingua e testate selezionate nei filtri</td><td>Finché non lo cancelli</td></tr>
-            <tr><td><code>laurin-place</code></td><td>Il paese scelto in «Il tuo paese»</td><td>Finché non lo togli o lo cancelli</td></tr>
-            <tr><td><code>laurin-translate</code></td><td>Se hai attivato la traduzione dei titoli</td><td>Finché non la disattivi o lo cancelli</td></tr>
-            <tr><td><code>install-dismissed</code></td><td>Che hai già chiuso l’invito a installare Laurin, o che l’hai installato</td><td>Finché non lo cancelli</td></tr>
+            <tr><td><code>theme</code></td><td>Tema chiaro o scuro scelto con il pulsante in alto</td><td data-label="Durata">Finché non lo cancelli</td></tr>
+            <tr><td><code>news-filters</code></td><td>Lingua e testate selezionate nei filtri</td><td data-label="Durata">Finché non lo cancelli</td></tr>
+            <tr><td><code>laurin-place</code></td><td>Il paese scelto in «Il tuo paese»</td><td data-label="Durata">Finché non lo togli o lo cancelli</td></tr>
+            <tr><td><code>laurin-translate</code></td><td>Se hai attivato la traduzione dei titoli</td><td data-label="Durata">Finché non la disattivi o lo cancelli</td></tr>
+            <tr><td><code>install-dismissed</code></td><td>Che hai già chiuso l’invito a installare Laurin, o che l’hai installato</td><td data-label="Durata">Finché non lo cancelli</td></tr>
           </tbody>
         </table>
       </div>
       <p>Si tratta di strumenti strettamente necessari a fornire una funzione che chiedi tu, per cui non serve il consenso (art. 122 del Codice privacy, d.lgs. 196/2003). Puoi cancellarli dalle impostazioni del browser, alla voce che gestisce i dati dei siti.</p>
       <p>Il browser conserva anche alcuni dati tecnici, che non dicono chi sei e non vengono inviati al server:</p>
       <div class="legal__table-wrap">
-        <table class="legal__table">
+        <table class="legal__table legal__table--stack">
           <thead><tr><th scope="col">Nome</th><th scope="col">Cosa contiene</th><th scope="col">Durata</th></tr></thead>
           <tbody>
-            <tr><td><code>laurin-sky</code></td><td>Il colore del cielo in cima alla home, per ritrovarlo uguale quando ci torni</td><td>Fino alla chiusura della scheda o dell’app</td></tr>
-            <tr><td><code>laurin-last-path</code></td><td>L’ultima pagina di Laurin aperta, per animare il passaggio alla successiva nell’app</td><td>Fino alla chiusura dell’app</td></tr>
-            <tr><td><code>laurin-launched</code></td><td>Che la schermata di avvio dell’app è già comparsa</td><td>Fino alla chiusura dell’app</td></tr>
-            <tr><td><code>laurin-shell</code>, <code>laurin-places</code>, <code>laurin-data</code></td><td>Una copia delle pagine e delle ultime notizie viste, per aprire Laurin in fretta e anche senza rete</td><td>Finché non vengono sostituite da quelle nuove o non le cancelli</td></tr>
+            <tr><td><code>laurin-sky</code></td><td>Il colore del cielo in cima alla home, per ritrovarlo uguale quando ci torni</td><td data-label="Durata">Fino alla chiusura della scheda o dell’app</td></tr>
+            <tr><td><code>laurin-last-path</code></td><td>L’ultima pagina di Laurin aperta, per animare il passaggio alla successiva nell’app</td><td data-label="Durata">Fino alla chiusura dell’app</td></tr>
+            <tr><td><code>laurin-launched</code></td><td>Che la schermata di avvio dell’app è già comparsa</td><td data-label="Durata">Fino alla chiusura dell’app</td></tr>
+            <tr><td><code>laurin-shell</code>, <code>laurin-places</code>, <code>laurin-data</code></td><td>Una copia delle pagine e delle ultime notizie viste, per aprire Laurin in fretta e anche senza rete</td><td data-label="Durata">Finché non vengono sostituite da quelle nuove o non le cancelli</td></tr>
           </tbody>
         </table>
       </div>

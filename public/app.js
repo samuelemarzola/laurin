@@ -3,7 +3,7 @@ import { mountRosengarten } from "./rosengarten.js";
 import { mountToday } from "./today.js";
 import { NEWSROOM_TEXT, createLogo, fillNewsroomCount, createNewsroom, initials, labelWithIcon, tagOutbound } from "./newsrooms.js";
 import { mountTranslator } from "./translate.js";
-import { connectPage, isRunningAsApp, isTouchApp, scrollToTop, syncTabs } from "./app-shell.js";
+import { connectPage, isAppleMobile, isRunningAsApp, isTouchApp, scrollToTop, syncTabs, tintIosStatusBar } from "./app-shell.js";
 import { endLaunch } from "./launch.js";
 import { isUpdateReady } from "./pwa.js";
 import { PLACE_TEXT, fromPlace, loadPlaces, mountPlacePicker, placeFromPath, placeLink, primaryPlace, readSavedPlace } from "./places.js";
@@ -1569,11 +1569,6 @@ const INSTALL_DISMISSED_KEY = "install-dismissed";
 /** Seconds of reading before the card appears: it should not greet a reader who just arrived. */
 const INSTALL_DELAY_MS = 12_000;
 
-/** iPhone and iPad (iPadOS reports itself as a Mac, but with touch). */
-function isAppleMobile() {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
-
 /**
  * Browsers built into social apps (Instagram, Facebook, Messenger, LinkedIn, TikTok, Snapchat, Line)
  * cannot add a page to the home screen: the reader has to open it in Safari first. They name
@@ -1946,38 +1941,9 @@ function skyColor() {
   return getComputedStyle(document.documentElement).getPropertyValue("--sky-zenith").trim();
 }
 
-/** index.html may have put the strip there already, in the sky of the last visit in this session. */
-let tintedSky = document.querySelector(".status-tint")?.style.backgroundColor ?? "";
-
 /** The installed iPhone app keeps the sky's colour in its status bar, at the top of the page and below it. */
 function syncIosStatusBar() {
-  if (!isRunningAsApp() || !isAppleMobile()) return;
-  const sky = skyColor();
-  if (!sky || sky === tintedSky) return;
-  tintedSky = sky;
-  tintIosStatusBar(sky);
-}
-
-/**
- * iOS 26 ignores theme-color in a home-screen app: it paints the status bar with the opaque fixed element at
- * the top edge of the page, else with the body's paper, and samples again whenever a fixed element is added
- * or removed (a strip shown for a moment only flashes: its removal brings the paper back).
- * So a strip in the sky's colour stays at the top for good: over the sky masthead it cannot be seen, and once
- * the page scrolls it is the sky's edge under the status bar, which follows the sky, never the theme.
- * A new colour is a new strip, added before the old one leaves, because iOS does not see a colour change on
- * an element already there. A fixed height (12px, styles.css), not the safe-area inset: with the default status
- * bar that inset is 0, and WebKit ignores an element with no height.
- */
-function tintIosStatusBar(color) {
-  const old = document.querySelector(".status-tint");
-  if (color) {
-    const strip = document.createElement("div");
-    strip.className = "status-tint";
-    strip.setAttribute("aria-hidden", "true");
-    strip.style.background = color;
-    document.body.append(strip);
-  }
-  old?.remove();
+  tintIosStatusBar(skyColor());
 }
 
 /** Re-reads the colour whenever something that sets the masthead's background changes. */
