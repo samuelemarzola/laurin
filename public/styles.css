@@ -6897,3 +6897,31 @@ main:has(> .how-signature:last-child) + .site-footer::after {
     content: attr(data-label) ": ";
   }
 }
+
+/* ---------- iPhone app: sky behind the page ----------
+   Between two pages iOS paints the status bar with the document's background (see tintIosStatusBar in
+   app-shell.js), and the paper flashed there. The background is the sky, and the paper is a layer over it,
+   as tall as the page: it scrolls with it, because a fixed one would be read as the bar's colour. */
+.has-sky-canvas {
+  background: var(--sky-zenith);
+}
+
+.has-sky-canvas body {
+  position: relative;
+  /* Keeps the paper layer, at z-index -1, above the background and below everything else */
+  isolation: isolate;
+  min-height: 100vh;
+  background: transparent;
+}
+
+.has-sky-canvas body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+}
+
+.has-sky-canvas body.page-newsrooms::before {
+  background: var(--band);
+}
