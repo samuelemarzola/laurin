@@ -342,12 +342,16 @@ function looksLike(color, other) {
  * elsewhere it is the sky's edge under the status bar, which follows the sky, never the theme or the page.
  * iOS repaints the bar late and with a fade of its own, so the colour should change as rarely as possible:
  * every page has the same strip, and a sky that moved by an invisible step keeps the one it has.
+ * The strip alone is not enough: at every page change WebKit forgets its colour, even for an equal one, and
+ * until it has read the new strip (0.1 to 0.3 seconds) the bar shows the page's own background. So here that is
+ * the sky too: `has-sky-canvas` (styles.css) puts it on <html> and paints the paper on a layer above it.
  * A new colour is a new strip, added before the old one leaves, because iOS does not see a colour change on
  * an element already there. A fixed height (12px, styles.css), not the safe-area inset: with the default status
  * bar that inset is 0, and WebKit ignores an element with no height.
  */
 export function tintIosStatusBar(color) {
   if (!color || !isRunningAsApp() || !isAppleMobile()) return;
+  document.documentElement.classList.add("has-sky-canvas");
   const old = document.querySelector(".status-tint");
   const strip = document.createElement("div");
   strip.className = "status-tint";
