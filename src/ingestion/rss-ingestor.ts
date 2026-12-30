@@ -1,5 +1,5 @@
 import Parser from "rss-parser";
-import * as cheerio from "cheerio";
+import { attributeOf, findFirst, parseHtml } from "./html.js";
 import { fetchText, type TextFetcher } from "./http.js";
 import { upgradeImageUrl } from "./image-url.js";
 import { cleanSummary, cleanTitle, parseDate, resolveUrl } from "./text.js";
@@ -87,7 +87,7 @@ function isImageMedia(node: MediaNode): boolean {
 
 function firstImageInHtml(html: string | undefined): string | undefined {
   if (!html?.includes("<img")) return undefined;
-  return cheerio.load(html)("img").first().attr("src");
+  return attributeOf(findFirst(parseHtml(html), "img"), "src");
 }
 
 function asArray<T>(value: T | T[] | undefined): T[] {

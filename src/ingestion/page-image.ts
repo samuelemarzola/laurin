@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { attributeOf, findFirst, parseHtml, textOf } from "./html.js";
 import { fetchText, type TextFetcher } from "./http.js";
 import { normalizeTitle } from "./deduplication.js";
 import { upgradeImageUrl } from "./image-url.js";
@@ -26,10 +26,10 @@ const IMAGE_SELECTORS: Array<[selector: string, attribute: string]> = [
 /** Share image declared in the page head (og:image and friends). */
 export function extractPageImage(html: string, pageUrl: string): string | null {
   const headEnd = html.search(/<\/head>/i);
-  const $ = cheerio.load(headEnd > 0 ? html.slice(0, headEnd) : html);
+  const page = parseHtml(headEnd > 0 ? html.slice(0, headEnd) : html);
 
   for (const [selector, attribute] of IMAGE_SELECTORS) {
-    const resolved = upgradeImageUrl(resolveUrl($(selector).first().attr(attribute), pageUrl));
+    const resolved = upgradeImageUrl(resolveUrl(attributeOf(findFirst(page, selector), attribute), pageUrl));
     if (resolved?.startsWith("http")) return resolved;
   }
   return null;
@@ -45,8 +45,8 @@ const DATE_SELECTORS: Array<[selector: string, attribute: string]> = [
 
 /** Publication date from the usual meta tags, JSON-LD or a <time> element; never in the future. */
 export function extractPublishedAt(html: string, now: Date = new Date()): Date | null {
-  const $ = cheerio.load(html);
-  const candidates = DATE_SELECTORS.map(([selector, attribute]) => $(selector).first().attr(attribute));
+  const page = parseHtml(html);
+  const candidates = DATE_SELECTORS.map(([selector, attribute]) => attributeOf(findFirst(page, selector), attribute));
   candidates.push(html.match(/"datePublished"\s*:\s*"([^"]+)"/)?.[1]);
 
   for (const candidate of candidates) {
@@ -58,9 +58,9 @@ export function extractPublishedAt(html: string, now: Date = new Date()): Date |
 
 /** og:title or <title>, without a trailing " - Site name" / " | Site name". */
 export function extractPageTitle(html: string): string | null {
-  const $ = cheerio.load(html);
-  const raw = $('meta[property="og:title"]').attr("content") ?? $("title").first().text();
-  const title = cleanTitle(raw ?? "");
+  const page = parseHtml(html);
+  const raw = attributeOf(findFirst(page, 'meta[property="og:title"]'), "content") ?? textOf(findFirst(page, "title"));
+  const title = cleanTitle(raw);
   if (!title) return null;
 
   const parts = title.split(/\s+[-|–—]\s+/);

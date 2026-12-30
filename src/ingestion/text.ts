@@ -1,10 +1,10 @@
-import * as cheerio from "cheerio";
+import { parseHtml, textOf } from "./html.js";
 
 const SUMMARY_MAX_LENGTH = 280;
 const TITLE_MAX_LENGTH = 500;
 
 export function stripHtml(value: string): string {
-  return cheerio.load(`<body>${value}</body>`)("body").text();
+  return textOf(parseHtml(value));
 }
 
 export function collapseWhitespace(value: string): string {

@@ -115,11 +115,10 @@ Alcune librerie dirette non hanno ancora una versione che usi le dipendenze corr
 
 | Override | Perché | Quando toglierlo |
 | --- | --- | --- |
-| `cheerio` → `parse5` 8, `css-what` 8 | DoS e selettori non validi nelle versioni usate da cheerio 1.2.0 | Quando cheerio le richiede da sé |
 | `@fastify/static` → `glob` 15 | Regole di esclusione aggirabili in glob 14 | Quando `@fastify/static` passa a glob 15 |
 | `esbuild` 0.28 (globale) | Il server di sviluppo di esbuild 0.18 risponde a qualsiasi sito; riguarda solo lo sviluppo. È globale perché npm 10, usato dall'immagine Docker, ignora la forma annidata sotto `drizzle-kit` | Quando drizzle-kit abbandona `@esbuild-kit` |
 
-**Resta aperto `domutils` 3.2.2.** Non va forzato a 4: `css-select` 5, usato da cheerio, chiama `isTag`, che la versione 4 non ha più. `npm audit` direbbe «0 vulnerabilità», ma la lettura dell'HTML smetterebbe di funzionare. Per lo stesso motivo non va lanciato `npm audit fix --force`, che riporta cheerio alla 0.22.
+**Niente `cheerio`.** L'HTML delle testate si legge con `htmlparser2`, `css-select` e `domutils`, usate direttamente in `src/ingestion/html.ts`. L'ultima versione di cheerio (1.2.0) è legata a `domutils` 3, che una pagina ostile può bloccare. In più, `html.ts` smette di leggere oltre i 1.000 elementi annidati: anche le versioni corrette rallentano col quadrato della profondità.
 
 Dopo ogni modifica agli override: `npm ci`, `npm run typecheck`, `npm test`, `npx drizzle-kit check`, `npm run feeds:check` e `docker build .` (la versione di npm nell'immagine è diversa da quella locale).
 
