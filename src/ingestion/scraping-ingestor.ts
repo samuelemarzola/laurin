@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { attributeOf, findAll, findFirst, parseHtml, textOf } from "./html.js";
 import { fetchText, type TextFetcher } from "./http.js";
 import { upgradeImageUrl } from "./image-url.js";
 import { cleanSummary, cleanTitle, parseDate, resolveUrl } from "./text.js";
@@ -17,32 +17,28 @@ export class ScrapingIngestor implements Ingestor {
 }
 
 export function parseHtmlListing(html: string, pageUrl: string, scraper: ScraperConfig): RawArticle[] {
-  const $ = cheerio.load(html);
   const seenUrls = new Set<string>();
 
-  return $(scraper.itemSelector)
-    .toArray()
-    .flatMap((element) => {
-      const item = $(element);
-      const title = cleanTitle(item.find(scraper.titleSelector).first().text());
-      const url = resolveUrl(item.find(scraper.linkSelector).first().attr("href"), pageUrl);
-      if (!title || !url || seenUrls.has(url)) return [];
-      seenUrls.add(url);
+  return findAll(parseHtml(html), scraper.itemSelector).flatMap((item) => {
+    const title = cleanTitle(textOf(findFirst(item, scraper.titleSelector)));
+    const url = resolveUrl(attributeOf(findFirst(item, scraper.linkSelector), "href"), pageUrl);
+    if (!title || !url || seenUrls.has(url)) return [];
+    seenUrls.add(url);
 
-      const image = scraper.imageSelector ? item.find(scraper.imageSelector).first() : null;
-      const imageSource = image?.attr("src") ?? image?.attr("data-src");
+    const image = scraper.imageSelector ? findFirst(item, scraper.imageSelector) : null;
+    const imageSource = attributeOf(image, "src") ?? attributeOf(image, "data-src");
 
-      const dateElement = scraper.dateSelector ? item.find(scraper.dateSelector).first() : null;
-      const rawDate = scraper.dateAttribute ? dateElement?.attr(scraper.dateAttribute) : dateElement?.text();
+    const dateElement = scraper.dateSelector ? findFirst(item, scraper.dateSelector) : null;
+    const rawDate = scraper.dateAttribute ? attributeOf(dateElement, scraper.dateAttribute) : textOf(dateElement);
 
-      return [
-        {
-          title,
-          url,
-          summary: scraper.summarySelector ? cleanSummary(item.find(scraper.summarySelector).first().text()) : null,
-          imageUrl: upgradeImageUrl(resolveUrl(imageSource, pageUrl)),
-          publishedAt: parseDate(rawDate),
-        },
-      ];
-    });
+    return [
+      {
+        title,
+        url,
+        summary: scraper.summarySelector ? cleanSummary(textOf(findFirst(item, scraper.summarySelector))) : null,
+        imageUrl: upgradeImageUrl(resolveUrl(imageSource, pageUrl)),
+        publishedAt: parseDate(rawDate),
+      },
+    ];
+  });
 }

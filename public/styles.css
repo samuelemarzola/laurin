@@ -1297,7 +1297,7 @@ h2 {
   -webkit-line-clamp: 5;
 }
 
-/* List item: headline + source, small round photo, a dashed rule below; no box */
+/* List item: headline + source, small photo on the right, a dashed rule below; no box */
 .card--list {
   flex-direction: row-reverse;
   align-items: flex-start;
@@ -1311,11 +1311,15 @@ h2 {
   overflow: visible;
 }
 
-.card--list .card__media {
+/* The small photo beside a headline, the same in every list */
+.card--list .card__media,
+.topic__thumb {
   flex: 0 0 4.75rem;
+  overflow: hidden;
   aspect-ratio: 1;
   border: var(--stroke) solid var(--ink);
-  border-radius: 50%;
+  border-radius: var(--radius-media);
+  background: var(--line);
 }
 
 .card--list .card__body {
@@ -2485,6 +2489,18 @@ h2 {
   gap: 0.3rem;
   padding-block: 0.85rem;
   border-bottom: 1.5px dashed var(--line-control);
+}
+
+/* Photo on the right, beside both source and title; rows without one keep the full width */
+.topic__row:has(.topic__thumb) {
+  grid-template-columns: minmax(0, 1fr) 4.75rem;
+  grid-template-rows: auto 1fr;
+  column-gap: 1rem;
+}
+
+.topic__thumb {
+  grid-area: 1 / 2 / span 2;
+  align-self: start;
 }
 
 .topic__row:last-child {

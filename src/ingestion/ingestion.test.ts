@@ -224,6 +224,13 @@ describe("upgradeImageUrl", () => {
     expect(upgradeImageUrl("https://salto.bz/sites/default/files/styles/facebook/public/2026-11/a.jpeg")).toBe("https://salto.bz/sites/default/files/styles/facebook/public/2026-11/a.jpeg");
   });
 
+  it("keeps photos that arrived by WhatsApp, not its icon", () => {
+    const names = ["1798545706254_WhatsApp_Image__at_...jpeg", "whatsapp-image-2026-12-29-at-1346201.jpeg", "WhatsApp%20Bild%202026.jpg", "Immagine-WhatsApp-2026.jpg"];
+    for (const name of names) expect(upgradeImageUrl(`https://example.it/img/${name}`)).toBe(`https://example.it/img/${name}`);
+    expect(upgradeImageUrl("https://example.it/img/whatsapp.png")).toBeNull();
+    expect(upgradeImageUrl("https://example.it/img/whatsapp-icon.png")).toBeNull();
+  });
+
   it("leaves names that only look like a size alone outside WordPress uploads", () => {
     expect(upgradeImageUrl("https://cdn.example.it/img/photo-612x612.jpg")).toBe("https://cdn.example.it/img/photo-612x612.jpg");
   });
