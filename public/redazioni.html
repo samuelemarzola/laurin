@@ -33,6 +33,11 @@
   <link rel="stylesheet" href="/styles.css">
   <!-- Inline, not in styles.css: the browser looks for it before the stylesheet has arrived -->
   <style>@media (display-mode: standalone) { @view-transition { navigation: auto; } }</style>
+  <!-- What the scripts import, asked for together with them: the browser would discover each one only after
+       reading the file that names it, a round trip at a time. src/pwa.test.ts keeps the list complete. -->
+  <link rel="modulepreload" href="/redazioni.js">
+  <link rel="modulepreload" href="/newsrooms.js">
+  <link rel="modulepreload" href="/storage-keys.js">
   <!-- Render-blocking on purpose: in the installed app the tab bar must be there from the first paint -->
   <script type="module" src="/app-shell.js" blocking="render"></script>
   <!-- Written here, not only by the server: the host may serve this file directly, bypassing Node -->

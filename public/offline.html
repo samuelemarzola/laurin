@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- Zoom locked at the owner's request, so the installed app behaves like a native one. Android honours it;
+       Safari on iPhone ignores it, and app.js blocks the pinch there only inside the installed app. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Name under the home-screen icon on iPhone; newer iOS reads the manifest, older iOS reads only this -->
+  <meta name="apple-mobile-web-app-title" content="Laurin">
+  <title>Senza rete · Laurin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Inline, not in styles.css: the browser looks for it before the stylesheet has arrived -->
+  <style>@media (display-mode: standalone) { @view-transition { navigation: auto; } }</style>
+  <!-- Render-blocking on purpose: in the installed app the tab bar must be there from the first paint -->
+  <script type="module" src="/app-shell.js" blocking="render"></script>
+</head>
+<body class="lost-page">
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <p class="masthead__title">
+        <a class="wordmark" href="/" translate="no">
+          <span class="wordmark__name">laurin</span>
+        </a>
+      </p>
+    </div>
+  </header>
+
+  <main class="lost wrap" id="contenuto">
+    <!-- Served by the service worker in place of a page that is not on the phone. The address stays the one the reader asked
+         for, so the empty link below tries that same page again. -->
+    <p class="lost__kicker">Senza rete / Keine Verbindung</p>
+    <h1 class="lost__title">Questa pagina non è sul telefono</h1>
+    <p class="lost__lead">Manca la connessione e questa pagina non è tra quelle salvate. Le ultime notizie che hai visto invece ci sono.</p>
+    <p class="lost__lead lost__lead--de" lang="de">Es gibt gerade keine Verbindung und diese Seite ist nicht gespeichert. Die zuletzt gesehenen Nachrichten sind aber da.</p>
+    <p class="lost__actions">
+      <a class="lost__home" href="/">Torna alle notizie / Zu den Nachrichten</a>
+    </p>
+    <p class="lost__twilight"><a class="link" href="">Riprova / Erneut versuchen</a></p>
+  </main>
+
+  <footer class="site-footer site-footer--compact">
+    <div class="wrap">
+      <div class="site-footer__legal">
+        <nav class="site-footer__links" aria-label="Informazioni legali">
+          <a class="link" href="/privacy.html">Privacy policy</a>
+          <a class="link" href="/cookie.html">Cookie policy</a>
+          <a class="link" href="/note-legali.html">Note legali</a>
+        </nav>
+        <p class="site-footer__credits">Progettato e sviluppato da <a class="link" href="https://samuelemarzola.it" target="_blank" rel="noopener">Samuele Marzola</a>, Web Developer, <a class="link" href="mailto:info@samuelemarzola.it">info@samuelemarzola.it</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -81,7 +81,20 @@ L'endpoint risponde subito con `202` e lavora in background; se un giro è ancor
 
 > Alternativa: se il piano permette di lanciare Node dal cron, `node dist/cli/run-jobs.js fetch` (e `cleanup`) esegue il job direttamente, senza passare dall'HTTP.
 
-## 5. Dopo la messa online
+## 5. Dopo ogni aggiornamento
+
+Il server web di Hostinger risponde da solo per tutto ciò che trova in `public/`, senza passare da Node, e la CDN tiene script e stili **per una settimana**, anche se il browser chiede una copia fresca. Per questo:
+
+1. In hPanel apri la sezione **CDN** del sito e svuota la cache. Riguarda chi arriva per la prima volta: chi ha già visitato Laurin riceve i file nuovi dal service worker, che li chiede a un indirizzo diverso per ogni versione.
+2. Controlla che il service worker arrivi da Node, con la versione compilata:
+   ```
+   curl -s https://<tuo-dominio>/service-worker | grep "const VERSION"
+   ```
+   Deve mostrare un codice come `"1e0f06f86aaa"`, diverso da quello di prima. Se mostra `__LAURIN_VERSION__` o un errore, le app installate non si aggiornano.
+
+Non spostare mai il worker dentro `public/`: verrebbe servito con una settimana di cache e senza versione.
+
+## 6. Dopo la messa online
 
 - Apri il sito e controlla che le notizie compaiano dopo il primo giro del cron (fino a 5 minuti).
 - Su GoatCounter dovresti vedere la tua visita (se non le hai escluse).

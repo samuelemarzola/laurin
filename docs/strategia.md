@@ -16,7 +16,7 @@
 | **Ricerca** (`?q=`) | lente nella testata | "Brennero", "A22", "Sinner": tutte le testate in una sola ricerca, umlaut compresi |
 | **Feed RSS filtrati** (`/rss.xml?luogo=brunico&q=…`) | link nella sezione del paese e nei risultati | Una rassegna stampa gratuita per uffici stampa, comuni e associazioni |
 | **Titoli tradotti sul dispositivo** | pulsante nella riga introduttiva (Chrome) | Il ponte tra le due comunità linguistiche, senza mandare un solo testo a un server |
-| **App installabile e lettura offline** | `manifest.webmanifest`, `sw.js` | Laurin sul telefono come un'app; in galleria o in valle senza campo restano le ultime notizie |
+| **App installabile e lettura offline** | `manifest.webmanifest`, `worker/service-worker.js` | Laurin sul telefono come un'app; in galleria o in valle senza campo restano le ultime notizie |
 | **Pagina per le redazioni** | `/per-le-testate.html` | Cosa prende Laurin, cosa restituisce, come uscirne. Il robot ora si presenta e porta a questa pagina |
 | **Anteprime social e SEO tecnica** | `og.png`, JSON-LD, sitemap, robots | Un link condiviso su WhatsApp o Facebook mostra il panorama di Laurin; Google conosce la ricerca del sito |
 | Piccole correzioni | — | Niente più notizie doppie nelle colonne dei temi; il TODO in `redazioni.js` è chiuso; il peso dichiarato in "Come funziona" ora è quello vero |
@@ -196,7 +196,7 @@ Non serve altro per i primi tre mesi.
 
 **Non verificato**:
 
-- L'installazione dell'app su un telefono vero (iOS e Android) e la lettura offline sul campo: il service worker è registrato e servito correttamente, ma non ho simulato l'assenza di rete.
+- L'installazione dell'app su un telefono vero (iOS e Android) e la lettura offline sul campo: l'assenza di rete, la rete debole e l'arrivo di una nuova versione sono stati provati solo in Chromium, con un telefono simulato.
 - Le anteprime su WhatsApp e Facebook: gli indirizzi sono assoluti e l'immagine esiste, ma serve il sito online con `SITE_URL` per provarle.
 - La traduzione su browser diversi da Chrome: lì il pulsante semplicemente non compare (comportamento previsto, non provato su Safari o Firefox).
 - I dati esterni del §2: popolazione e lingue vengono da fonti ASTAT riportate dalla stampa, non dal sito ASTAT direttamente.
