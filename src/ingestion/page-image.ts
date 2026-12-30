@@ -1,5 +1,5 @@
 import { attributeOf, findFirst, parseHtml, textOf } from "./html.js";
-import { fetchText, type TextFetcher } from "./http.js";
+import { fetchOptionalText, type TextFetcher } from "./http.js";
 import { normalizeTitle } from "./deduplication.js";
 import { upgradeImageUrl } from "./image-url.js";
 import { cleanTitle, parseDate, resolveUrl } from "./text.js";
@@ -81,7 +81,7 @@ export function completeTitle(listingTitle: string, pageTitle: string | null): s
   return prefix && normalizeTitle(pageTitle).startsWith(prefix) ? pageTitle : listingTitle;
 }
 
-export function createPageDetailsFinder(fetcher: TextFetcher = fetchText): PageDetailsFinder {
+export function createPageDetailsFinder(fetcher: TextFetcher = fetchOptionalText): PageDetailsFinder {
   return async (articleUrl) => {
     try {
       const html = await fetcher(articleUrl);

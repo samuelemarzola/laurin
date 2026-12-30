@@ -44,6 +44,15 @@ Le fonti sono registrate in `src/db/seed-data.ts`. L'elenco aggiornato, con quan
 
 Per attivare una fonte: lancia `npm run feeds:check`, correggi l'URL in `seed-data.ts` se serve e imposta `isActive: true`. Al riavvio il seed aggiorna i metadati ma **non** sovrascrive `is_active` dei feed già presenti (puoi cambiarlo anche da database).
 
+### Una fonte risponde 429 (Too Many Requests)
+
+Il sito della testata sta limitando l'IP del server: dal proprio computer lo stesso feed può funzionare. Laurin si comporta così:
+
+- **Il feed** viene riletto sempre più di rado (intervallo × 2^errori, massimo × 16: `src/scheduler/due-feeds.ts`). È l'unica richiesta che continua, perché serve a scoprire quando il sito riapre.
+- **Foto, loghi e pagine degli articoli** dello stesso host si fermano per il tempo indicato da `Retry-After` (massimo 24 ore) o, se manca, per 6 ore (`src/ingestion/host-cooldown.ts`). Ripartono prima se il feed torna a rispondere.
+
+Se il blocco dura giorni, va chiesto alla testata di autorizzare l'IP in uscita del server. Il limite non va aggirato con proxy o user agent falsi.
+
 ### Fonti senza RSS: scraping
 
 Un feed con `ingestionMethod: "scraping"` usa una configurazione di selettori CSS:

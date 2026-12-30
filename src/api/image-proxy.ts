@@ -6,6 +6,7 @@ import { config } from "../config.js";
 import type { Database } from "../db/client.js";
 import { articles, sources } from "../db/schema.js";
 import { allowsImages } from "../sources/publisher-policies.js";
+import { politeFetch } from "../ingestion/host-cooldown.js";
 import { upgradeImageUrl } from "../ingestion/image-url.js";
 
 /** Widths the page asks for in its srcset; anything else is rounded up to the next one. */
@@ -108,7 +109,7 @@ export function isPublicHttpUrl(value: string): boolean {
 }
 
 async function downloadImage(url: string): Promise<Buffer> {
-  const response = await fetch(url, {
+  const response = await politeFetch(url, {
     headers: { "User-Agent": config.userAgent, Accept: "image/avif,image/webp,image/*;q=0.8" },
     redirect: "follow",
     signal: AbortSignal.timeout(config.fetchTimeoutMs),
